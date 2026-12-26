@@ -1,7 +1,22 @@
-import type { World } from './types.ts'
+import type { Activity, World, WordId } from './types.ts'
 
 const ID = /^[a-z0-9-]{1,60}$/
 const MAX_NEW_WORDS_PER_LESSON = 4
+/** Más de 6 objetos para arrastrar cansa a un niño pequeño. */
+export const MAX_COUNT = 6
+
+/** Palabras que usa una actividad. */
+export function activityWords(activity: Activity): WordId[] {
+  switch (activity.type) {
+    case 'intro':
+    case 'say-it':
+      return activity.words
+    case 'memory':
+      return activity.pairs
+    default:
+      return activity.targets
+  }
+}
 
 /**
  * Revisa que el contenido sea coherente. Devuelve la lista de errores
@@ -53,16 +68,18 @@ export function validateWorlds(worlds: World[], upcomingIds: string[] = []): str
       }
 
       for (const activity of lesson.activities) {
-        const used =
-          activity.type === 'listen-tap' || activity.type === 'pop-balloons'
-            ? activity.targets
-            : activity.type === 'memory'
-              ? activity.pairs
-              : activity.words
-        for (const id of used) {
-          if (!wordIds.has(id)) errors.push(`${where} ${activity.type} usa palabra desconocida: ${id}`)
-          else if (!introduced.has(id)) {
-            errors.push(`${where} ${activity.type} usa "${id}" antes de enseñarla`)
+        for (const id of activityWords(activity)) {
+          const word = world.words.find((w) => w.id === id)
+          if (!word) {
+            errors.push(`${where} ${activity.type} usa palabra desconocida: ${id}`)
+            continue
+          }
+          if (!introduced.has(id)) errors.push(`${where} ${activity.type} usa "${id}" antes de enseñarla`)
+          if (activity.type === 'count' && !(word.value && word.value <= MAX_COUNT)) {
+            errors.push(`${where} count necesita un número de 1 a ${MAX_COUNT}: ${id}`)
+          }
+          if (activity.type === 'animal-sound' && !word.sound) {
+            errors.push(`${where} animal-sound necesita una palabra con sonido: ${id}`)
           }
         }
       }

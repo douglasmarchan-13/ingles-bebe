@@ -31,6 +31,7 @@
 }
 
 .stars {
+  white-space: nowrap;
   padding: var(--space-1) var(--space-2);
   border-radius: var(--radius-pill);
   background: var(--surface);
@@ -134,4 +135,65 @@
 
 .soon small {
   font-size: var(--text-sm);
+}
+
+.tools {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+}
+
+.tool {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: var(--surface);
+  font-size: 1.9rem;
+  cursor: pointer;
+}
+
+/* Flota abajo: se ve aunque el mapa haya bajado hasta la lección actual. */
+.reviewDock {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--space-2) + var(--safe-bottom));
+  z-index: 6;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.review {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--touch-min);
+  padding: var(--space-1) var(--space-3);
+  border: none;
+  border-radius: var(--radius-pill);
+  background: var(--brand-grape);
+  color: #fff;
+  font: inherit;
+  font-size: var(--text-md);
+  font-weight: 700;
+  box-shadow: 0 6px 0 var(--brand-grape-dark);
+  cursor: pointer;
+}
+
+/* Apodos largos no deben empujar los botones fuera de la pantalla. */
+.player {
+  min-width: 0;
+}
+
+.player span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }

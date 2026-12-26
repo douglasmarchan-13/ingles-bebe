@@ -1,4 +1,5 @@
 import { motion, useReducedMotion, type TargetAndTransition } from 'motion/react'
+import type { AccessoryId } from '../rewards/rewards.ts'
 
 export type MascotMood = 'happy' | 'cheer' | 'thinking' | 'sleepy'
 
@@ -8,6 +9,8 @@ interface MascotProps {
   size?: number
   /** Animación de "respirar" en reposo. */
   idle?: boolean
+  /** Ropa que el niño le puso a Pip con sus estrellas. */
+  accessory?: AccessoryId | null
   className?: string
 }
 
@@ -26,7 +29,7 @@ const moodAnimation: Record<MascotMood, TargetAndTransition> = {
  * Pip, el zorrito guía de Little Explorers (personaje original).
  * Toda la ilustración es SVG: nítida en cualquier pantalla y sin archivos.
  */
-export function Mascot({ mood = 'happy', size = 220, idle = true, className }: MascotProps) {
+export function Mascot({ mood = 'happy', size = 220, idle = true, accessory, className }: MascotProps) {
   const reduceMotion = useReducedMotion()
   const animate = idle && !reduceMotion ? moodAnimation[mood] : undefined
 
@@ -39,7 +42,7 @@ export function Mascot({ mood = 'happy', size = 220, idle = true, className }: M
       role="img"
       aria-label={`Pip the fox is ${mood}`}
       animate={animate}
-      style={{ originY: 1 }}
+      style={{ originY: 1, overflow: 'visible' }}
     >
       {/* Sombra en el piso */}
       <ellipse cx="100" cy="192" rx="52" ry="6" fill="#000" opacity="0.08" />
@@ -75,6 +78,7 @@ export function Mascot({ mood = 'happy', size = 220, idle = true, className }: M
       {/* Nariz */}
       <ellipse cx="100" cy="108" rx="8" ry="6" fill="var(--ink)" />
       <Mouth mood={mood} />
+      {accessory && <Accessory id={accessory} />}
     </motion.svg>
   )
 }
@@ -135,4 +139,60 @@ function Mouth({ mood }: { mood: MascotMood }) {
       fill="none"
     />
   )
+}
+
+/** Ropa de Pip (dibujada encima del personaje). */
+export function Accessory({ id }: { id: AccessoryId }) {
+  switch (id) {
+    case 'party-hat':
+      return (
+        <g>
+          <path d="M78 44 L100 -4 L122 44 Z" fill="var(--brand-berry)" />
+          <path d="M84 32 L116 32 M90 18 L110 18" stroke="var(--brand-sun)" strokeWidth="6" />
+          <circle cx="100" cy="-6" r="7" fill="var(--brand-sun)" />
+        </g>
+      )
+    case 'sunglasses':
+      return (
+        <g>
+          <rect x="60" y="76" width="34" height="24" rx="10" fill="var(--ink)" />
+          <rect x="106" y="76" width="34" height="24" rx="10" fill="var(--ink)" />
+          <path d="M94 84 Q100 80 106 84" stroke="var(--ink)" strokeWidth="5" fill="none" />
+          <path d="M66 82 L76 82" stroke="#fff" strokeWidth="3" strokeLinecap="round" opacity="0.7" />
+          <path d="M112 82 L122 82" stroke="#fff" strokeWidth="3" strokeLinecap="round" opacity="0.7" />
+        </g>
+      )
+    case 'bow-tie':
+      return (
+        <g>
+          <path d="M100 138 L76 126 L76 152 Z" fill="var(--brand-grape)" />
+          <path d="M100 138 L124 126 L124 152 Z" fill="var(--brand-grape)" />
+          <circle cx="100" cy="139" r="7" fill="var(--brand-grape-dark)" />
+        </g>
+      )
+    case 'crown':
+      return (
+        <g>
+          <path
+            d="M72 46 L76 14 L90 30 L100 8 L110 30 L124 14 L128 46 Z"
+            fill="var(--brand-sun)"
+            stroke="var(--brand-sun-dark)"
+            strokeWidth="3"
+            strokeLinejoin="round"
+          />
+          <circle cx="100" cy="34" r="5" fill="var(--brand-berry)" />
+          <circle cx="84" cy="38" r="3.5" fill="var(--brand-sky)" />
+          <circle cx="116" cy="38" r="3.5" fill="var(--brand-sky)" />
+        </g>
+      )
+    case 'wizard-hat':
+      return (
+        <g>
+          <ellipse cx="100" cy="44" rx="44" ry="9" fill="var(--brand-grape-dark)" />
+          <path d="M70 44 Q92 10 112 -22 Q118 10 130 44 Z" fill="var(--brand-grape)" />
+          <path d="M96 20 l3 6 6 2 -6 2 -3 6 -3 -6 -6 -2 6 -2 Z" fill="var(--brand-sun)" />
+          <circle cx="114" cy="34" r="3" fill="var(--brand-sun)" />
+        </g>
+      )
+  }
 }

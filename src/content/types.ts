@@ -18,6 +18,10 @@ export interface Word {
   sayAlso?: string[]
   /** Color real (solo palabras de colores): globos, pintura, etc. */
   color?: string
+  /** Valor numérico (solo números): para contar objetos. */
+  value?: number
+  /** Sonido que hace (solo animales): "Moo!". */
+  sound?: string
 }
 
 /** Tipos de minijuego. Cada uno tiene su componente en src/games. */
@@ -27,6 +31,12 @@ export type Activity =
   | { type: 'say-it'; words: WordId[] }
   | { type: 'memory'; pairs: WordId[] }
   | { type: 'pop-balloons'; targets: WordId[] }
+  /** Arrastra (o toca) el dibujo que se nombra hasta la canasta. */
+  | { type: 'drag-drop'; targets: WordId[] }
+  /** Pon N manzanas en la canasta, contando en voz alta (solo números). */
+  | { type: 'count'; targets: WordId[] }
+  /** "Who says moo?": escucha el sonido y toca el animal (solo animales). */
+  | { type: 'animal-sound'; targets: WordId[]; choices: 2 | 3 | 4 }
 
 export interface Lesson {
   id: string

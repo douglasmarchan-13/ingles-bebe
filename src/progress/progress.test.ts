@@ -4,8 +4,14 @@ import { supabaseMock } from '../test/mockSupabase.ts'
 vi.mock('../lib/supabase.ts', () => ({ supabase: supabaseMock }))
 
 const { localdb } = await import('../lib/localdb.ts')
-const { getLessonProgress, recordLessonResult, startPlaySession, endPlaySession } =
-  await import('./progressRepo.ts')
+const {
+  getLessonProgress,
+  getWordMastery,
+  recordLessonResult,
+  recordReviewResult,
+  startPlaySession,
+  endPlaySession,
+} = await import('./progressRepo.ts')
 const { flushOutbox } = await import('./sync.ts')
 
 const child = { id: 'c1', tenantId: 't1' }
@@ -20,6 +26,14 @@ function mockUpsert(result: { error: unknown }) {
 describe('progreso local', () => {
   beforeEach(async () => {
     await Promise.all([localdb.lessonProgress.clear(), localdb.wordMastery.clear(), localdb.outbox.clear()])
+  })
+
+  it('el repaso solo cambia el dominio de palabras, sin tocar lecciones', async () => {
+    await recordReviewResult(child, new Map([['red', { correct: 1, wrong: 0 }]]), now)
+    expect(await getLessonProgress('c1')).toEqual([])
+    const [m] = await getWordMastery('c1')
+    expect(m).toMatchObject({ wordId: 'red', box: 1 })
+    expect((await localdb.outbox.toArray()).map((o) => o.table)).toEqual(['word_mastery'])
   })
 
   it('guarda la mejor marca, cuenta intentos y actualiza el dominio de palabras', async () => {

@@ -1,0 +1,41 @@
+.sticker {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border: 5px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 4px 10px rgba(43, 45, 66, 0.25);
+  rotate: -4deg;
+}
+
+.sticker:nth-child(even) {
+  rotate: 5deg;
+}
+
+.sticker[data-boss='true'] {
+  border-radius: 28%;
+}
+
+.sticker[data-locked='true'] {
+  background: #e3e9f0;
+  border-style: dashed;
+  border-color: #c7d3e0;
+  box-shadow: none;
+}
+
+.mystery {
+  font-size: 2rem;
+  font-weight: 700;
+  color: #b3c0ce;
+}
+
+.trophy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1;
+}
+
+.trophy small {
+  font-size: 0.55em;
+}

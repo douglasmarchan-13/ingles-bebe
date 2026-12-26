@@ -8,6 +8,7 @@ import { say } from '../../audio/voice.ts'
 import { upcomingWorlds, worlds } from '../../content/index.ts'
 import { isWorldUnlocked } from '../../engine/unlocks.ts'
 import { useActiveChild, useSession } from '../../state/session.ts'
+import { useOutfit } from '../../rewards/rewards.ts'
 import { useChildProgress } from './useChildProgress.ts'
 import styles from './MapScreen.module.css'
 
@@ -22,7 +23,8 @@ export function MapScreen() {
   const navigate = useNavigate()
   const child = useActiveChild()
   const clearActiveChild = useSession((s) => s.clearActiveChild)
-  const { loaded, statuses, nextLesson, stars } = useChildProgress(child?.id)
+  const { loaded, statuses, nextLesson, stars, reviewReady } = useChildProgress(child?.id)
+  const accessory = useOutfit(child?.id, stars)
   // Llevar la vista a la lección que toca, una vez por cada lección nueva.
   // (Se busca por atributo: motion.button no actualiza refs que cambian.)
   const mainRef = useRef<HTMLElement>(null)
@@ -49,6 +51,11 @@ export function MapScreen() {
     navigate(`/play/lesson/${lessonId}`)
   }
 
+  const go = (path: string) => {
+    sfx.tap()
+    navigate(path)
+  }
+
   const switchPlayer = () => {
     clearActiveChild()
     navigate('/who')
@@ -61,10 +68,44 @@ export function MapScreen() {
           <Avatar avatar={child.avatar} size={52} />
           <span>{child.nickname}</span>
         </button>
-        <span className={styles.stars} aria-label={`${stars} stars`}>
-          ⭐ {stars}
-        </span>
+        <div className={styles.tools}>
+          <button
+            type="button"
+            className={styles.tool}
+            onClick={() => go('/play/stickers')}
+            aria-label="Stickers"
+          >
+            📒
+          </button>
+          <button
+            type="button"
+            className={styles.tool}
+            onClick={() => go('/play/pip')}
+            aria-label="Dress up Pip"
+          >
+            <Mascot mood="happy" size={44} idle={false} accessory={accessory} />
+          </button>
+          <span className={styles.stars} aria-label={`${stars} stars`}>
+            ⭐ {stars}
+          </span>
+        </div>
       </header>
+
+      {reviewReady && (
+        <div className={styles.reviewDock}>
+          <motion.button
+            type="button"
+            className={styles.review}
+            onClick={() => go('/play/review')}
+            initial={{ scale: 0 }}
+            animate={{ scale: 1, rotate: [0, -3, 3, 0] }}
+            transition={{ rotate: { repeat: Infinity, duration: 2.4 } }}
+            aria-label="Practice time"
+          >
+            <span aria-hidden>🔁</span> Practice!
+          </motion.button>
+        </div>
+      )}
 
       {worlds.map((world) => {
         const unlocked = isWorldUnlocked(world, statuses)
@@ -107,7 +148,7 @@ export function MapScreen() {
                     )}
                     {isCurrent && (
                       <span className={styles.pip} aria-hidden>
-                        <Mascot mood="happy" size={70} />
+                        <Mascot mood="happy" size={70} accessory={accessory} />
                       </span>
                     )}
                   </li>

@@ -11,9 +11,13 @@ export type Round =
   | { kind: 'pop-balloons'; target: WordId; balloons: WordId[] }
   | { kind: 'memory'; cards: WordId[] }
   | { kind: 'say-it'; word: WordId }
+  | { kind: 'drag-drop'; target: WordId; items: WordId[] }
+  | { kind: 'count'; target: WordId }
+  | { kind: 'animal-sound'; target: WordId; options: WordId[] }
 
 const BALLOONS_PER_ROUND = 8
 const TARGET_BALLOONS = 3
+const DRAG_ITEMS = 3
 
 /** Palabras que el niño ya conoce al llegar a esta lección (incluidas las nuevas). */
 export function knownWords(world: World, lesson: Lesson): WordId[] {
@@ -72,6 +76,24 @@ export function buildRounds(world: World, lesson: Lesson, rng: Rng = Math.random
       case 'say-it':
         for (const word of activity.words) rounds.push({ kind: 'say-it', word })
         break
+
+      case 'drag-drop':
+        for (const target of activity.targets) {
+          const others = distractors(target, known, DRAG_ITEMS - 1, rng)
+          rounds.push({ kind: 'drag-drop', target, items: shuffle([target, ...others], rng) })
+        }
+        break
+
+      case 'count':
+        for (const target of activity.targets) rounds.push({ kind: 'count', target })
+        break
+
+      case 'animal-sound':
+        for (const target of activity.targets) {
+          const others = distractors(target, known, activity.choices - 1, rng)
+          rounds.push({ kind: 'animal-sound', target, options: shuffle([target, ...others], rng) })
+        }
+        break
     }
   }
   return rounds
@@ -85,6 +107,9 @@ export function roundWords(round: Round): WordId[] {
       return [round.word]
     case 'listen-tap':
     case 'pop-balloons':
+    case 'drag-drop':
+    case 'count':
+    case 'animal-sound':
       return [round.target]
     case 'memory':
       return [...new Set(round.cards)]

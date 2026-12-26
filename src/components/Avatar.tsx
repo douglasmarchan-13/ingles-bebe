@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react'
-import { isAvatarId, type AvatarId } from '../profiles/catalog.ts'
 
 interface AvatarProps {
   avatar: string
@@ -10,9 +9,18 @@ interface AvatarProps {
 
 const INK = '#2b2d42'
 
-type Look = { head: string; muzzle?: string; ears: ReactNode; extra?: ReactNode; behind?: ReactNode }
+type Look = {
+  head: string
+  muzzle?: string
+  ears: ReactNode
+  extra?: ReactNode
+  behind?: ReactNode
+  /** El pato tiene pico en vez de nariz y boca. */
+  beak?: boolean
+}
 
-const looks: Record<AvatarId, Look> = {
+/** Caritas de animales: avatares de perfil y dibujos del mundo Animals. */
+const looks: Record<string, Look> = {
   fox: {
     head: '#ff8c42',
     muzzle: '#fff4e0',
@@ -119,11 +127,55 @@ const looks: Record<AvatarId, Look> = {
       </>
     ),
   },
+  dog: {
+    head: '#d9a066',
+    muzzle: '#f6e0c4',
+    ears: (
+      <>
+        <ellipse cx="20" cy="50" rx="11" ry="22" fill="#8a5a36" transform="rotate(18 20 50)" />
+        <ellipse cx="80" cy="50" rx="11" ry="22" fill="#8a5a36" transform="rotate(-18 80 50)" />
+      </>
+    ),
+    extra: <ellipse cx="64" cy="44" rx="9" ry="8" fill="#8a5a36" opacity="0.5" />,
+  },
+  cow: {
+    head: '#ffffff',
+    muzzle: '#ffc2d4',
+    behind: (
+      <>
+        <path d="M24 30 Q14 14 22 8 Q24 20 32 26 Z" fill="#e8d5a8" />
+        <path d="M76 30 Q86 14 78 8 Q76 20 68 26 Z" fill="#e8d5a8" />
+      </>
+    ),
+    ears: (
+      <>
+        <ellipse cx="14" cy="44" rx="12" ry="7" fill="#ffffff" stroke="#dfe6ee" strokeWidth="2" />
+        <ellipse cx="86" cy="44" rx="12" ry="7" fill="#ffffff" stroke="#dfe6ee" strokeWidth="2" />
+      </>
+    ),
+    extra: (
+      <>
+        <path d="M30 34 Q40 30 42 40 Q38 48 30 44 Z" fill={INK} />
+        <path d="M66 40 Q74 34 80 44 Q76 52 68 48 Z" fill={INK} />
+        <ellipse cx="44" cy="71" rx="2.6" ry="3.4" fill="#d6708f" />
+        <ellipse cx="56" cy="71" rx="2.6" ry="3.4" fill="#d6708f" />
+      </>
+    ),
+  },
+  duck: {
+    head: '#ffd23f',
+    beak: true,
+    ears: <path d="M48 22 Q52 10 58 18 Q54 16 52 24 Z" fill="#ffd23f" />,
+  },
 }
+
+/** Alias: en el mundo Animals el conejo de los avatares se llama "rabbit". */
+const ALIASES: Record<string, string> = { rabbit: 'bunny' }
 
 /** Carita de animal para los perfiles de los niños (ilustración original). */
 export function Avatar({ avatar, size = 96, label }: AvatarProps) {
-  const id: AvatarId = isAvatarId(avatar) ? avatar : 'fox'
+  const wanted = ALIASES[avatar] ?? avatar
+  const id = wanted in looks ? wanted : 'fox'
   const look = looks[id]
   const isFrog = id === 'frog'
   const isPig = id === 'pig'
@@ -163,16 +215,24 @@ export function Avatar({ avatar, size = 96, label }: AvatarProps) {
       <circle cx="72" cy="66" r="5" fill="#ff6fa5" opacity="0.35" />
 
       {/* Nariz y boca */}
-      {!isFrog && !isPig && (
+      {look.beak && (
+        <>
+          <ellipse cx="50" cy="68" rx="16" ry="7" fill="#ff8c1a" />
+          <path d="M36 68 Q50 72 64 68" stroke="#e06a1f" strokeWidth="2" fill="none" />
+        </>
+      )}
+      {!isFrog && !isPig && !look.beak && (
         <ellipse cx="50" cy="64" rx="4.5" ry="3.4" fill={id === 'cat' || id === 'bunny' ? '#ff8fb0' : INK} />
       )}
-      <path
-        d={isFrog ? 'M32 66 Q50 82 68 66' : isPig ? 'M42 79 Q50 85 58 79' : 'M43 71 Q50 77 57 71'}
-        stroke={INK}
-        strokeWidth="2.6"
-        strokeLinecap="round"
-        fill="none"
-      />
+      {!look.beak && (
+        <path
+          d={isFrog ? 'M32 66 Q50 82 68 66' : isPig ? 'M42 79 Q50 85 58 79' : 'M43 71 Q50 77 57 71'}
+          stroke={INK}
+          strokeWidth="2.6"
+          strokeLinecap="round"
+          fill="none"
+        />
+      )}
     </svg>
   )
 }

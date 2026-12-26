@@ -1,4 +1,4 @@
-import { localdb, type LocalLessonProgress, type OutboxItem } from '../lib/localdb.ts'
+import { localdb, type LocalLessonProgress, type LocalWordMastery, type OutboxItem } from '../lib/localdb.ts'
 import { applyResult } from '../engine/leitner.ts'
 import type { WordResult } from '../engine/scoring.ts'
 import type { WordId } from '../content/types.ts'
@@ -66,28 +66,50 @@ export async function recordLessonResult(
       ),
     )
 
-    for (const [wordId, r] of results) {
-      const before = await localdb.wordMastery.get([child.id, wordId])
-      // Una palabra fallada alguna vez en la lección cuenta como "a repasar".
-      const m = applyResult(before, r.wrong === 0, now)
-      await localdb.wordMastery.put({ childId: child.id, wordId, ...m, updatedAt: iso })
-      await localdb.outbox.add(
-        outbox(
-          'word_mastery',
-          {
-            child_id: child.id,
-            tenant_id: child.tenantId,
-            word_id: wordId,
-            box: m.box,
-            correct_count: m.correctCount,
-            wrong_count: m.wrongCount,
-            next_review_at: m.nextReviewAt,
-          },
-          iso,
-        ),
-      )
-    }
+    await saveMastery(child, results, now)
   })
+}
+
+/** Actualiza la caja de Leitner de cada palabra (dentro de una transacción). */
+async function saveMastery(child: ChildRef, results: Map<WordId, WordResult>, now: Date): Promise<void> {
+  const iso = now.toISOString()
+  for (const [wordId, r] of results) {
+    const before = await localdb.wordMastery.get([child.id, wordId])
+    // Una palabra fallada alguna vez en la lección cuenta como "a repasar".
+    const m = applyResult(before, r.wrong === 0, now)
+    await localdb.wordMastery.put({ childId: child.id, wordId, ...m, updatedAt: iso })
+    await localdb.outbox.add(
+      outbox(
+        'word_mastery',
+        {
+          child_id: child.id,
+          tenant_id: child.tenantId,
+          word_id: wordId,
+          box: m.box,
+          correct_count: m.correctCount,
+          wrong_count: m.wrongCount,
+          next_review_at: m.nextReviewAt,
+        },
+        iso,
+      ),
+    )
+  }
+}
+
+export async function getWordMastery(childId: string): Promise<LocalWordMastery[]> {
+  return localdb.wordMastery.where('childId').equals(childId).toArray()
+}
+
+/**
+ * Guarda un repaso: solo cambia el dominio de las palabras (el repaso no es
+ * una lección, así que no tiene estrellas ni fila en lesson_progress).
+ */
+export async function recordReviewResult(
+  child: ChildRef,
+  results: Map<WordId, WordResult>,
+  now = new Date(),
+): Promise<void> {
+  await localdb.transaction('rw', localdb.wordMastery, localdb.outbox, () => saveMastery(child, results, now))
 }
 
 /** Registra el inicio de una sesión de juego. Devuelve su id. */

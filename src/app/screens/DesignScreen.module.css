@@ -33,3 +33,10 @@
   background: #dfe6ee;
   color: var(--ink-soft);
 }
+
+.celebration {
+  display: flex;
+  min-height: 640px;
+  border-radius: var(--radius-lg);
+  background: var(--bg-deep);
+}

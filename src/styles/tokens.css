@@ -39,6 +39,7 @@
   --world-colors: var(--brand-berry);
   --world-numbers: var(--brand-sky);
   --world-animals: var(--brand-grass);
+  --world-shapes: var(--brand-grape);
 
   /* Tipografía */
   --font-kid: 'Fredoka Variable', 'Baloo 2', 'Comic Sans MS', system-ui, sans-serif;

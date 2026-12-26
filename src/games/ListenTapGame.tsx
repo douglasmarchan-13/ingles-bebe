@@ -14,12 +14,29 @@ export const HINT_AFTER = 2
 /** "Where is red?": escucha la palabra y toca el dibujo correcto. */
 export function ListenTapGame({ world, round, onFinish }: GameProps<'listen-tap'>) {
   const target = wordById(world, round.target)
+  const ask = useCallback(() => prompt(world, 'Where is', target), [world, target])
+  return (
+    <ChoiceGame world={world} target={round.target} options={round.options} ask={ask} onFinish={onFinish} />
+  )
+}
+
+interface ChoiceGameProps {
+  world: GameProps<'listen-tap'>['world']
+  target: string
+  options: string[]
+  /** Qué dice la voz para pedir la respuesta (se repite con 🔊). */
+  ask: () => Promise<void>
+  /** Algo extra que decir al acertar (p. ej. el nombre del animal). */
+  onCorrect?: () => Promise<void>
+  onFinish: GameProps<'listen-tap'>['onFinish']
+}
+
+/** Juego base de "toca el correcto": lo usan Where is…? y Who says…? */
+export function ChoiceGame({ world, target: targetId, options, ask, onCorrect, onFinish }: ChoiceGameProps) {
   const { setPip, confetti } = useLessonStage()
   const [misses, setMisses] = useState(0)
   const [won, setWon] = useState(false)
   const finished = useRef(false)
-
-  const ask = useCallback(() => prompt(world, 'Where is', target), [world, target])
 
   useEffect(() => {
     setPip('happy')
@@ -28,12 +45,13 @@ export function ListenTapGame({ world, round, onFinish }: GameProps<'listen-tap'
 
   const choose = async (id: string) => {
     if (finished.current) return
-    if (id === round.target) {
+    if (id === targetId) {
       finished.current = true
       setWon(true)
       sfx.correct()
       confetti()
       setPip('cheer')
+      if (onCorrect) await onCorrect()
       await praise()
       await wait(300)
       onFinish({ firstTry: misses === 0, scored: true })
@@ -53,15 +71,15 @@ export function ListenTapGame({ world, round, onFinish }: GameProps<'listen-tap'
       <button type="button" className={styles.speaker} onClick={() => void ask()} aria-label="Listen again">
         🔊
       </button>
-      <div className={styles.options} data-count={round.options.length}>
-        {round.options.map((id) => (
+      <div className={styles.options} data-count={options.length}>
+        {options.map((id) => (
           <Option
             key={id}
             worldId={world.id}
             word={wordById(world, id)}
-            isTarget={id === round.target}
-            correct={won && id === round.target}
-            hint={!won && misses >= HINT_AFTER && id === round.target}
+            isTarget={id === targetId}
+            correct={won && id === targetId}
+            hint={!won && misses >= HINT_AFTER && id === targetId}
             onChoose={() => void choose(id)}
           />
         ))}

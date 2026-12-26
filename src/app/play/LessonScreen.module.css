@@ -79,3 +79,20 @@
   gap: var(--space-3);
   align-items: center;
 }
+
+.prizes {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.prize {
+  display: grid;
+  place-items: center;
+  width: 108px;
+  height: 108px;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow:
+    0 6px 0 #c7d3e0,
+    0 0 0 6px rgba(255, 210, 63, 0.55);
+}

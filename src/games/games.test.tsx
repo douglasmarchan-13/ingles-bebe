@@ -2,6 +2,8 @@ import { describe, expect, it, vi } from 'vitest'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { colorsWorld } from '../content/worlds/colors.ts'
+import { animalsWorld } from '../content/worlds/animals.ts'
+import { numbersWorld } from '../content/worlds/numbers.ts'
 
 const listenMock = vi.hoisted(() => ({
   canListen: vi.fn(async () => true),
@@ -15,6 +17,9 @@ const { PopBalloonsGame } = await import('./PopBalloonsGame.tsx')
 const { MemoryGame } = await import('./MemoryGame.tsx')
 const { SayItGame } = await import('./SayItGame.tsx')
 const { IntroGame } = await import('./IntroGame.tsx')
+const { AnimalSoundGame } = await import('./AnimalSoundGame.tsx')
+const { DragDropGame } = await import('./DragDropGame.tsx')
+const { CountGame } = await import('./CountGame.tsx')
 
 describe('Listen & Tap', () => {
   it('a la primera: firstTry', async () => {
@@ -124,5 +129,55 @@ describe('Intro', () => {
     expect(screen.getByText('Blue')).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Next' }))
     expect(onFinish).toHaveBeenCalledWith({ firstTry: true, scored: false })
+  })
+})
+
+describe('juegos de la Fase 3', () => {
+  it('Who says…?: tocar el animal correcto termina', async () => {
+    const onFinish = vi.fn()
+    render(
+      <AnimalSoundGame
+        world={animalsWorld}
+        round={{ kind: 'animal-sound', target: 'cow', options: ['dog', 'cow'] }}
+        onFinish={onFinish}
+      />,
+    )
+    await userEvent.click(screen.getByRole('button', { name: 'Dog' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Cow' }))
+    await waitFor(() => expect(onFinish).toHaveBeenCalledWith({ firstTry: false, scored: true }), {
+      timeout: 4000,
+    })
+  })
+
+  it('arrastrar: tocar el dibujo correcto lo lleva a la canasta', async () => {
+    const onFinish = vi.fn()
+    render(
+      <DragDropGame
+        world={animalsWorld}
+        round={{ kind: 'drag-drop', target: 'pig', items: ['dog', 'pig', 'cat'] }}
+        onFinish={onFinish}
+      />,
+    )
+    await userEvent.click(screen.getByRole('button', { name: 'Pig' }))
+    await waitFor(() => expect(onFinish).toHaveBeenCalledWith({ firstTry: true, scored: true }), {
+      timeout: 4000,
+    })
+    expect(screen.queryByRole('button', { name: 'Pig' })).toBeNull()
+  })
+
+  it('contar: termina al poner tantas manzanas como el número', async () => {
+    const onFinish = vi.fn()
+    render(<CountGame world={numbersWorld} round={{ kind: 'count', target: 'three' }} onFinish={onFinish} />)
+    const apples = screen.getAllByRole('button', { name: 'Apple' })
+    expect(apples).toHaveLength(5)
+    await userEvent.click(apples[0])
+    await userEvent.click(apples[0]) // la misma manzana no cuenta dos veces
+    await userEvent.click(apples[1])
+    expect(onFinish).not.toHaveBeenCalled()
+    await userEvent.click(apples[2])
+    await waitFor(() => expect(onFinish).toHaveBeenCalledWith({ firstTry: true, scored: true }), {
+      timeout: 4000,
+    })
+    expect(screen.getAllByRole('button', { name: 'Apple' })).toHaveLength(2)
   })
 })

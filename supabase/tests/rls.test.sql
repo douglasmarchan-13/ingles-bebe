@@ -54,7 +54,8 @@ grant select on t to authenticated, anon;
 
 select is((select role::text from tenant_members where user_id = '00000000-0000-0000-0000-00000000000a'),
   'owner', 'El creador queda como owner');
-select is((select count(*)::int from parental_consents), 2, 'Se registra el consentimiento parental');
+select is((select count(*)::int from parental_consents where tenant_id in (select alice_t from t union select bob_t from t)),
+  2, 'Se registra el consentimiento parental');
 
 -- ---------------------------------------------------------------------------
 -- Niños

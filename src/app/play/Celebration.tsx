@@ -5,10 +5,12 @@ import { Mascot } from '../../components/Mascot.tsx'
 import { BigButton } from '../../components/BigButton.tsx'
 import { Confetti } from '../../components/Confetti.tsx'
 import { sfx } from '../../audio/sfx.ts'
-import { sayPhrase } from '../../games/speech.ts'
+import { sayPhrase, wait } from '../../games/speech.ts'
 import type { Lesson, World } from '../../content/types.ts'
 import { worlds } from '../../content/index.ts'
 import type { Stars } from '../../engine/scoring.ts'
+import { accessoryName, type AccessoryId, type Sticker } from '../../rewards/rewards.ts'
+import { StickerArt } from '../../rewards/StickerArt.tsx'
 import styles from './LessonScreen.module.css'
 
 function nextLesson(world: World, lesson: Lesson): Lesson | null {
@@ -18,21 +20,45 @@ function nextLesson(world: World, lesson: Lesson): Lesson | null {
   return worlds[w + 1]?.lessons[0] ?? null
 }
 
-/** Fin de la lección: estrellas una por una, confeti y fanfarria. */
-export function Celebration({ world, lesson, stars }: { world: World; lesson: Lesson; stars: Stars }) {
+export interface CelebrationProps {
+  world: World
+  lesson: Lesson
+  stars: Stars
+  /** Sticker ganado (solo la primera vez que se termina la lección). */
+  sticker: Sticker | null
+  /** Ropa de Pip desbloqueada con estas estrellas. */
+  accessories: AccessoryId[]
+  /** Lo que Pip lleva puesto ahora. */
+  accessory: AccessoryId | null
+}
+
+/** Fin de la lección: estrellas una por una, confeti, fanfarria y premios. */
+export function Celebration({ world, lesson, stars, sticker, accessories, accessory }: CelebrationProps) {
   const navigate = useNavigate()
   const next = nextLesson(world, lesson)
+  const prizesAt = 0.9 + stars * 0.45
+  const newAccessory = accessories.at(-1) ?? null
 
   useEffect(() => {
+    let cancelled = false
     sfx.fanfare()
     const timers = Array.from({ length: stars }, (_, i) => setTimeout(() => sfx.star(), 700 + i * 450))
-    void sayPhrase(lesson.isBoss ? 'You are a star! New world!' : 'You did it!')
-    return () => timers.forEach(clearTimeout)
-  }, [stars, lesson.isBoss])
+    void (async () => {
+      await sayPhrase(lesson.isBoss ? 'You are a star! New world!' : 'You did it!')
+      await wait(prizesAt * 1000)
+      if (cancelled) return
+      if (sticker) await sayPhrase('A new sticker!')
+      if (newAccessory && !cancelled) await sayPhrase(`Pip has a new ${accessoryName(newAccessory)}!`)
+    })()
+    return () => {
+      cancelled = true
+      timers.forEach(clearTimeout)
+    }
+  }, [stars, lesson.isBoss, prizesAt, sticker, newAccessory])
 
   return (
     <section className={styles.celebration}>
-      <Mascot mood="cheer" size={180} />
+      <Mascot mood="cheer" size={160} accessory={newAccessory ?? accessory} />
       <h1 className={styles.title}>{lesson.isBoss ? 'New world!' : 'You did it!'}</h1>
       <div className={styles.bigStars} aria-label={`${stars} of 3 stars`}>
         {[1, 2, 3].map((n) => (
@@ -47,6 +73,25 @@ export function Celebration({ world, lesson, stars }: { world: World; lesson: Le
           </motion.span>
         ))}
       </div>
+      {(sticker || newAccessory) && (
+        <motion.div
+          className={styles.prizes}
+          initial={{ scale: 0, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          transition={{ delay: prizesAt, type: 'spring', stiffness: 260, damping: 14 }}
+        >
+          {sticker && (
+            <div className={styles.prize} aria-label="New sticker">
+              <StickerArt sticker={sticker} size={84} />
+            </div>
+          )}
+          {newAccessory && (
+            <div className={styles.prize} aria-label={`New for Pip: ${accessoryName(newAccessory)}`}>
+              <Mascot mood="happy" size={84} idle={false} accessory={newAccessory} />
+            </div>
+          )}
+        </motion.div>
+      )}
       <div className={styles.actions}>
         <BigButton color="sky" onPress={() => navigate('/play', { replace: true })} label="Back to the map">
           🗺️

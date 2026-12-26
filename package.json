@@ -23,7 +23,8 @@
     "db:types": "supabase gen types --lang=typescript --local > src/lib/database.types.ts",
     "android:sync": "npm run build && cap sync android",
     "android:open": "cap open android",
-    "test:int": "vitest run --mode integration"
+    "test:int": "vitest run --mode integration",
+    "db:seed:apply": "docker exec -i supabase_db_little-explorers psql -U postgres -d postgres -v ON_ERROR_STOP=1 -q -f - < supabase/seed.sql"
   },
   "dependencies": {
     "@capacitor-community/speech-recognition": "^9.0.0",

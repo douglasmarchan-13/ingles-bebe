@@ -1,0 +1,78 @@
+.area {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-1) 120px; /* espacio para Pip abajo a la derecha */
+  touch-action: none; /* el arrastre no debe desplazar la pantalla */
+}
+
+.items {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 130px;
+}
+
+.item {
+  padding: var(--space-1);
+  border: none;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: 0 6px 0 #c7d3e0;
+  cursor: grab;
+  touch-action: none;
+}
+
+.item[data-hint='true'] {
+  box-shadow:
+    0 6px 0 #c7d3e0,
+    0 0 0 8px rgba(255, 210, 63, 0.6);
+}
+
+.apple {
+  width: 72px;
+  height: 72px;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: grab;
+  touch-action: none;
+}
+
+.basket {
+  position: relative;
+  width: min(80vw, 300px);
+}
+
+.basket[data-active='true'] .basketArt {
+  filter: drop-shadow(0 0 12px rgba(255, 210, 63, 0.9));
+}
+
+.basketArt {
+  display: block;
+  width: 100%;
+}
+
+.basketContents {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: 62%;
+  display: flex;
+  flex-wrap: wrap-reverse;
+  justify-content: center;
+  gap: 2px;
+}
+
+.counter {
+  margin: 0;
+  font-size: var(--text-xl);
+  font-weight: 700;
+  color: var(--brand-grape-dark);
+  min-height: 1.2em;
+}

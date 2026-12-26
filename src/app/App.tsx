@@ -8,6 +8,9 @@ import { PicturePasswordScreen } from './screens/PicturePasswordScreen.tsx'
 import { PlayLayout } from './play/PlayLayout.tsx'
 import { MapScreen } from './play/MapScreen.tsx'
 import { LessonRoute } from './play/LessonScreen.tsx'
+import { ReviewScreen } from './play/ReviewScreen.tsx'
+import { StickerBook } from './play/StickerBook.tsx'
+import { Wardrobe } from './play/Wardrobe.tsx'
 import { startAutoSync } from '../progress/sync.ts'
 import { DesignScreen } from './screens/DesignScreen.tsx'
 import { ComingSoonScreen } from './screens/ComingSoonScreen.tsx'
@@ -36,6 +39,9 @@ export function App() {
           <Route path="/play" element={<PlayLayout />}>
             <Route index element={<MapScreen />} />
             <Route path="lesson/:lessonId" element={<LessonRoute />} />
+            <Route path="review" element={<ReviewScreen />} />
+            <Route path="stickers" element={<StickerBook />} />
+            <Route path="pip" element={<Wardrobe />} />
           </Route>
 
           {/* Adultos (sin candado: hay que escribir correo y contraseña) */}

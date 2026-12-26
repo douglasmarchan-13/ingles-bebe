@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import type { Word } from '../content/types.ts'
+import { Avatar } from '../components/Avatar.tsx'
 
 /**
  * Ilustración de una palabra (SVG original). Cada mundo registra sus dibujos
@@ -17,7 +18,7 @@ interface WordArtProps {
 }
 
 export function WordArt({ worldId, word, size = 160 }: WordArtProps) {
-  const art = worldId === 'colors' ? <PaintSplat color={word.color ?? '#ccc'} /> : helloArt[word.id]
+  const art = artFor(worldId, word)
   return (
     <svg
       width={size}
@@ -30,6 +31,122 @@ export function WordArt({ worldId, word, size = 160 }: WordArtProps) {
       {art ?? <Fallback text={word.text} />}
     </svg>
   )
+}
+
+function artFor(worldId: string, word: Word): ReactNode {
+  switch (worldId) {
+    case 'colors':
+      return <PaintSplat color={word.color ?? '#ccc'} />
+    case 'numbers':
+      return word.value ? <NumberCard value={word.value} /> : null
+    case 'animals':
+      return <Avatar avatar={word.id} size={120} />
+    case 'shapes':
+      return shapeArt[word.id]
+    default:
+      return helloArt[word.id]
+  }
+}
+
+const NUMBER_COLORS = [
+  '#ef3e4a',
+  '#ff8c1a',
+  '#e0a800',
+  '#3fbf4f',
+  '#1b9ac9',
+  '#8e4bd6',
+  '#d63f7a',
+  '#2f7de1',
+  '#3a9d3a',
+  '#e06a1f',
+]
+
+/** Número grande + la misma cantidad de puntos para contar con el dedo. */
+function NumberCard({ value }: { value: number }) {
+  const color = NUMBER_COLORS[(value - 1) % NUMBER_COLORS.length]
+  const perRow = 5
+  const rows = Math.ceil(value / perRow)
+  return (
+    <g>
+      <rect x="4" y="4" width="112" height="112" rx="26" fill="#fff" stroke={color} strokeWidth="5" />
+      <text x="60" y={rows > 1 ? 62 : 70} textAnchor="middle" fontSize="58" fontWeight="700" fill={color}>
+        {value}
+      </text>
+      {Array.from({ length: value }, (_, i) => {
+        const row = Math.floor(i / perRow)
+        const inRow = Math.min(perRow, value - row * perRow)
+        const col = i % perRow
+        const x = 60 + (col - (inRow - 1) / 2) * 18
+        const y = (rows > 1 ? 80 : 92) + row * 18
+        return <circle key={i} cx={x} cy={y} r="6.5" fill={color} />
+      })}
+    </g>
+  )
+}
+
+function Face({ cx = 60, cy = 64, dark = false }: { cx?: number; cy?: number; dark?: boolean }) {
+  const c = dark ? '#fff' : INK
+  return (
+    <g>
+      <circle cx={cx - 12} cy={cy} r="5" fill={c} />
+      <circle cx={cx + 12} cy={cy} r="5" fill={c} />
+      <path
+        d={`M${cx - 10} ${cy + 12} Q${cx} ${cy + 22} ${cx + 10} ${cy + 12}`}
+        stroke={c}
+        strokeWidth="4"
+        strokeLinecap="round"
+        fill="none"
+      />
+    </g>
+  )
+}
+
+const shapeArt: Record<string, ReactNode> = {
+  circle: (
+    <g>
+      <circle cx="60" cy="60" r="50" fill="#4cc9f0" />
+      <Face />
+    </g>
+  ),
+  square: (
+    <g>
+      <rect x="14" y="14" width="92" height="92" rx="10" fill="#6bd66b" />
+      <Face />
+    </g>
+  ),
+  triangle: (
+    <g>
+      <path
+        d="M60 8 L112 104 L8 104 Z"
+        fill="#ffd23f"
+        stroke="#e0a800"
+        strokeWidth="4"
+        strokeLinejoin="round"
+      />
+      <Face cy={72} />
+    </g>
+  ),
+  star: (
+    <g>
+      <path
+        d="M60 6 L74 42 L112 44 L82 68 L92 106 L60 84 L28 106 L38 68 L8 44 L46 42 Z"
+        fill="#ff8c1a"
+        stroke="#e06a1f"
+        strokeWidth="4"
+        strokeLinejoin="round"
+      />
+      <Face cy={58} />
+    </g>
+  ),
+  heart: (
+    <g>
+      <path
+        d="M60 108 C30 86 8 66 8 40 C8 22 22 10 38 10 C48 10 56 16 60 24 C64 16 72 10 82 10 C98 10 112 22 112 40 C112 66 90 86 60 108 Z"
+        fill="#ff6fa5"
+      />
+      <Face cy={50} />
+    </g>
+  ),
 }
 
 function Fallback({ text }: { text: string }) {

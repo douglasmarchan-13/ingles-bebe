@@ -38,4 +38,21 @@ describe('contenido', () => {
     }
     expect(validateWorlds([broken]).some((e) => e.includes('más de 4'))).toBe(true)
   })
+
+  it('count solo acepta números con valor de 1 a 6', () => {
+    const w = worlds.find((x) => x.id === 'numbers')!
+    const lessons = w.lessons.map((l) => ({ ...l, newWords: l.newWords }))
+    lessons[0] = {
+      ...lessons[0],
+      newWords: ['one', 'seven'],
+      activities: [{ type: 'count', targets: ['seven'] }],
+    }
+    expect(validateWorlds([{ ...w, lessons }]).some((e) => e.includes('count necesita'))).toBe(true)
+  })
+
+  it('animal-sound exige que el animal tenga sonido', () => {
+    const w = worlds.find((x) => x.id === 'animals')!
+    const words = w.words.map((x) => (x.id === 'dog' ? { ...x, sound: undefined } : x))
+    expect(validateWorlds([{ ...w, words }]).some((e) => e.includes('animal-sound necesita'))).toBe(true)
+  })
 })

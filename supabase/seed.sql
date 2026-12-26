@@ -24,7 +24,21 @@ insert into public.lessons (id, world_id, sort_order, title, is_boss) values
   ('colors-2', 'colors', 2, 'Green and orange', false),
   ('colors-3', 'colors', 3, 'Purple and pink', false),
   ('colors-4', 'colors', 4, 'Black and white', false),
-  ('colors-boss', 'colors', 5, 'Rainbow party!', true)
+  ('colors-boss', 'colors', 5, 'Rainbow party!', true),
+  ('numbers-1', 'numbers', 1, 'One, two, three', false),
+  ('numbers-2', 'numbers', 2, 'Four and five', false),
+  ('numbers-3', 'numbers', 3, 'Six and seven', false),
+  ('numbers-4', 'numbers', 4, 'Eight, nine, ten', false),
+  ('numbers-boss', 'numbers', 5, 'Number party!', true),
+  ('animals-1', 'animals', 1, 'Dog, cat, duck', false),
+  ('animals-2', 'animals', 2, 'On the farm', false),
+  ('animals-3', 'animals', 3, 'Frog and lion', false),
+  ('animals-4', 'animals', 4, 'Bear and rabbit', false),
+  ('animals-boss', 'animals', 5, 'Zoo party!', true),
+  ('shapes-1', 'shapes', 1, 'Circle and square', false),
+  ('shapes-2', 'shapes', 2, 'Triangle and star', false),
+  ('shapes-3', 'shapes', 3, 'Heart', false),
+  ('shapes-boss', 'shapes', 4, 'Shape party!', true)
 on conflict (id) do update set world_id = excluded.world_id, sort_order = excluded.sort_order, title = excluded.title, is_boss = excluded.is_boss;
 
 insert into public.words (id, world_id, text) values
@@ -42,5 +56,29 @@ insert into public.words (id, world_id, text) values
   ('purple', 'colors', 'Purple'),
   ('pink', 'colors', 'Pink'),
   ('black', 'colors', 'Black'),
-  ('white', 'colors', 'White')
+  ('white', 'colors', 'White'),
+  ('one', 'numbers', 'One'),
+  ('two', 'numbers', 'Two'),
+  ('three', 'numbers', 'Three'),
+  ('four', 'numbers', 'Four'),
+  ('five', 'numbers', 'Five'),
+  ('six', 'numbers', 'Six'),
+  ('seven', 'numbers', 'Seven'),
+  ('eight', 'numbers', 'Eight'),
+  ('nine', 'numbers', 'Nine'),
+  ('ten', 'numbers', 'Ten'),
+  ('dog', 'animals', 'Dog'),
+  ('cat', 'animals', 'Cat'),
+  ('duck', 'animals', 'Duck'),
+  ('cow', 'animals', 'Cow'),
+  ('pig', 'animals', 'Pig'),
+  ('frog', 'animals', 'Frog'),
+  ('lion', 'animals', 'Lion'),
+  ('bear', 'animals', 'Bear'),
+  ('rabbit', 'animals', 'Rabbit'),
+  ('circle', 'shapes', 'Circle'),
+  ('square', 'shapes', 'Square'),
+  ('triangle', 'shapes', 'Triangle'),
+  ('star', 'shapes', 'Star'),
+  ('heart', 'shapes', 'Heart')
 on conflict (id) do update set world_id = excluded.world_id, text = excluded.text;
