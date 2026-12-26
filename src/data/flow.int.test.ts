@@ -90,3 +90,52 @@ describe('flujo de familia (Supabase local)', () => {
     await signOut()
   })
 })
+
+describe('sincronización del progreso (Supabase local)', () => {
+  it('sube el progreso del teléfono y lo recupera en otro teléfono', async () => {
+    const { recordLessonResult, startPlaySession, endPlaySession } =
+      await import('../progress/progressRepo.ts')
+    const { flushOutbox, pullChildProgress } = await import('../progress/sync.ts')
+    const { supabase } = await import('../lib/supabase.ts')
+
+    await signUp(`parent-${unique()}@test.local`, PASSWORD)
+    const tenantId = await createFamily('Sync family')
+    const childId = await createChild(tenantId, { nickname: 'Mia', avatar: 'cat', birthYear: null })
+    const child = { id: childId, tenantId }
+
+    // Juega en el "teléfono 1".
+    const session = await startPlaySession(child)
+    await recordLessonResult(
+      child,
+      'hello-1',
+      3,
+      new Map([
+        ['hello', { correct: 1, wrong: 0 }],
+        ['bye', { correct: 0, wrong: 1 }],
+      ]),
+    )
+    await endPlaySession(child, session, new Date(Date.now() - 60_000).toISOString())
+    expect(await flushOutbox()).toBe(5)
+    expect(await localdb.outbox.count()).toBe(0)
+
+    const server = await supabase
+      .from('lesson_progress')
+      .select('stars, attempts, tenant_id')
+      .eq('child_id', childId)
+    expect(server.data).toEqual([{ stars: 3, attempts: 1, tenant_id: tenantId }])
+    const sessions = await supabase.from('play_sessions').select('ended_at').eq('child_id', childId)
+    expect(sessions.data).toHaveLength(1)
+    expect(sessions.data?.[0].ended_at).not.toBeNull()
+
+    // "Teléfono 2": sin datos locales, los trae del servidor.
+    await localdb.lessonProgress.clear()
+    await localdb.wordMastery.clear()
+    await pullChildProgress(childId)
+    expect(await localdb.lessonProgress.get([childId, 'hello-1'])).toMatchObject({ stars: 3, attempts: 1 })
+    expect((await localdb.wordMastery.get([childId, 'hello']))?.box).toBe(1)
+    expect((await localdb.wordMastery.get([childId, 'bye']))?.box).toBe(0)
+
+    await deleteFamily(tenantId)
+    await signOut()
+  })
+})

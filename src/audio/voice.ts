@@ -1,42 +1,97 @@
+import { Capacitor } from '@capacitor/core'
+import { TextToSpeech } from '@capacitor-community/text-to-speech'
+
 /**
- * Voz de la app.
+ * Voz de la app, en orden de preferencia:
+ *  1. MP3 pregrabado en src/assets/audio/<world>/<word>.mp3 (voz natural).
+ *  2. Voz nativa de Android (plugin TextToSpeech) dentro de la app instalada.
+ *  3. Voz del navegador (speechSynthesis) en desarrollo o en la web.
  *
- * Plan: cada palabra tendrá un MP3 pregrabado con voz natural (public/audio).
- * Mientras esos archivos no existan, usamos la voz del sistema como respaldo,
- * para poder probar el flujo desde ya.
+ * Los MP3 se detectan solos: basta con agregar el archivo y volver a compilar.
  */
 
-let currentAudio: HTMLAudioElement | null = null
+const RATE = 0.85 // un poco más lento para niños pequeños
+const PITCH = 1.15 // tono alegre
 
-function speakWithSystemVoice(text: string): Promise<void> {
+const audioFiles = import.meta.glob<string>('../assets/audio/**/*.mp3', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+})
+
+const audioByKey = new Map(
+  Object.entries(audioFiles).map(([path, url]) => [
+    path.replace('../assets/audio/', '').replace(/\.mp3$/, ''),
+    url,
+  ]),
+)
+
+export function hasRecordedAudio(key: string): boolean {
+  return audioByKey.has(key)
+}
+
+let currentAudio: HTMLAudioElement | null = null
+let speechToken = 0
+
+function playFile(url: string): Promise<void> {
   return new Promise((resolve) => {
-    if (!('speechSynthesis' in window)) return resolve()
+    const audio = new Audio(url)
+    currentAudio = audio
+    audio.onended = () => resolve()
+    audio.onerror = () => resolve()
+    audio.play().catch(() => resolve())
+  })
+}
+
+async function speakNative(text: string): Promise<void> {
+  try {
+    await TextToSpeech.speak({ text, lang: 'en-US', rate: RATE, pitch: PITCH, volume: 1 })
+  } catch {
+    // Sin motor de voz instalado: seguir sin sonido antes que bloquear el juego.
+  }
+}
+
+function speakWeb(text: string): Promise<void> {
+  return new Promise((resolve) => {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return resolve()
     window.speechSynthesis.cancel()
     const utterance = new SpeechSynthesisUtterance(text)
     utterance.lang = 'en-US'
-    utterance.rate = 0.85 // un poco más lento para niños pequeños
-    utterance.pitch = 1.2 // tono alegre
-    utterance.onend = () => resolve()
-    utterance.onerror = () => resolve()
+    utterance.rate = RATE
+    utterance.pitch = PITCH
+    const voice = window.speechSynthesis.getVoices().find((v) => v.lang.startsWith('en-US'))
+    if (voice) utterance.voice = voice
+    // Algunos navegadores no disparan onend: tope de seguridad.
+    const timer = setTimeout(resolve, 1500 + text.length * 120)
+    const done = () => {
+      clearTimeout(timer)
+      resolve()
+    }
+    utterance.onend = done
+    utterance.onerror = done
     window.speechSynthesis.speak(utterance)
   })
 }
 
-/** Reproduce el audio pregrabado; si falla, lo dice con la voz del sistema. */
-export async function say(text: string, audioSrc?: string): Promise<void> {
+/** Detiene cualquier voz en curso. */
+export function stopSpeaking(): void {
+  speechToken++
   currentAudio?.pause()
-  if (audioSrc) {
-    try {
-      currentAudio = new Audio(audioSrc)
-      await currentAudio.play()
-      await new Promise<void>((resolve) => {
-        currentAudio!.onended = () => resolve()
-        currentAudio!.onerror = () => resolve()
-      })
-      return
-    } catch {
-      // Archivo inexistente o el navegador bloqueó el audio: usar respaldo.
-    }
-  }
-  await speakWithSystemVoice(text)
+  currentAudio = null
+  if (Capacitor.isNativePlatform()) void TextToSpeech.stop().catch(() => {})
+  else if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.cancel()
+}
+
+/**
+ * Dice un texto. Si se da `audioKey` y existe el MP3, lo reproduce.
+ * La promesa termina cuando acaba de hablar (o si otra voz la interrumpe).
+ */
+export async function say(text: string, audioKey?: string): Promise<void> {
+  stopSpeaking()
+  const token = speechToken
+  const url = audioKey ? audioByKey.get(audioKey) : undefined
+  if (url) return playFile(url)
+  if (token !== speechToken) return
+  if (Capacitor.isNativePlatform()) return speakNative(text)
+  return speakWeb(text)
 }

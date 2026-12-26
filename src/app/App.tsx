@@ -5,7 +5,10 @@ import { useSession } from '../state/session.ts'
 import { HomeScreen } from './screens/HomeScreen.tsx'
 import { WhoScreen } from './screens/WhoScreen.tsx'
 import { PicturePasswordScreen } from './screens/PicturePasswordScreen.tsx'
-import { PlayScreen } from './screens/PlayScreen.tsx'
+import { PlayLayout } from './play/PlayLayout.tsx'
+import { MapScreen } from './play/MapScreen.tsx'
+import { LessonRoute } from './play/LessonScreen.tsx'
+import { startAutoSync } from '../progress/sync.ts'
 import { DesignScreen } from './screens/DesignScreen.tsx'
 import { ComingSoonScreen } from './screens/ComingSoonScreen.tsx'
 import { ParentGuard } from '../parents/ParentGuard.tsx'
@@ -19,6 +22,7 @@ import { PrivacyScreen } from '../parents/PrivacyScreen.tsx'
 export function App() {
   const init = useSession((s) => s.init)
   useEffect(() => init(), [init])
+  useEffect(() => startAutoSync(), [])
 
   return (
     // Respeta la preferencia del sistema de reducir animaciones.
@@ -29,7 +33,10 @@ export function App() {
           <Route path="/" element={<HomeScreen />} />
           <Route path="/who" element={<WhoScreen />} />
           <Route path="/who/:childId" element={<PicturePasswordScreen />} />
-          <Route path="/play" element={<PlayScreen />} />
+          <Route path="/play" element={<PlayLayout />}>
+            <Route index element={<MapScreen />} />
+            <Route path="lesson/:lessonId" element={<LessonRoute />} />
+          </Route>
 
           {/* Adultos (sin candado: hay que escribir correo y contraseña) */}
           <Route path="/parents/login" element={<LoginScreen />} />

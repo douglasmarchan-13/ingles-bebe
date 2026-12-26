@@ -1,11 +1,6 @@
 import type { World } from '../types.ts'
 
-const word = (id: string, text: string) => ({
-  id,
-  text,
-  image: `hello/${id}`,
-  audio: `/audio/hello/${id}.mp3`,
-})
+const word = (id: string, text: string, sayAlso?: string[]) => ({ id, text, sayAlso })
 
 export const helloWorld: World = {
   id: 'hello',
@@ -14,12 +9,12 @@ export const helloWorld: World = {
   minAge: 3,
   color: 'var(--world-hello)',
   words: [
-    word('hello', 'Hello'),
-    word('bye', 'Bye-bye'),
-    word('yes', 'Yes'),
-    word('no', 'No'),
-    word('please', 'Please'),
-    word('thank-you', 'Thank you'),
+    word('hello', 'Hello', ['hallo', 'hullo', 'hi', 'halo']),
+    word('bye', 'Bye-bye', ['bye', 'by', 'buy', 'bye bye', 'goodbye']),
+    word('yes', 'Yes', ['yeah', 'yep', 'yah']),
+    word('no', 'No', ['know', 'nope', 'now']),
+    word('please', 'Please', ['pleas', 'plis', 'peace']),
+    word('thank-you', 'Thank you', ['thanks', 'thank', 'tank you', 'fank you']),
   ],
   lessons: [
     {

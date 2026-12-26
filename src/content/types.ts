@@ -9,15 +9,18 @@ export type WordId = string
 
 export interface Word {
   id: WordId
-  /** Texto en inglés que se muestra como apoyo visual. */
+  /** Texto en inglés: lo que dice la voz y lo que se muestra como apoyo. */
   text: string
-  /** Clave de la ilustración en src/art (se crea en Fase 2). */
-  image: string
-  /** Ruta del audio pregrabado dentro de public/audio. */
-  audio: string
+  /**
+   * Otras transcripciones que el reconocimiento de voz puede devolver cuando
+   * un niño dice la palabra bien (p. ej. "red" → "read").
+   */
+  sayAlso?: string[]
+  /** Color real (solo palabras de colores): globos, pintura, etc. */
+  color?: string
 }
 
-/** Tipos de minijuego. Cada uno tendrá su componente en src/games. */
+/** Tipos de minijuego. Cada uno tiene su componente en src/games. */
 export type Activity =
   | { type: 'intro'; words: WordId[] }
   | { type: 'listen-tap'; targets: WordId[]; choices: 2 | 3 | 4 }
@@ -45,3 +48,9 @@ export interface World {
   words: Word[]
   lessons: Lesson[]
 }
+
+/**
+ * Clave del audio pregrabado de una palabra: src/assets/audio/<world>/<word>.mp3
+ * Si el archivo no existe, la app usa la voz del sistema.
+ */
+export const audioKey = (worldId: string, wordId: WordId) => `${worldId}/${wordId}`

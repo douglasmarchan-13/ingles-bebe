@@ -1,11 +1,6 @@
 import type { World } from '../types.ts'
 
-const word = (id: string, text: string) => ({
-  id,
-  text,
-  image: `colors/${id}`,
-  audio: `/audio/colors/${id}.mp3`,
-})
+const word = (id: string, text: string, color: string, sayAlso?: string[]) => ({ id, text, color, sayAlso })
 
 export const colorsWorld: World = {
   id: 'colors',
@@ -14,15 +9,15 @@ export const colorsWorld: World = {
   minAge: 3,
   color: 'var(--world-colors)',
   words: [
-    word('red', 'Red'),
-    word('blue', 'Blue'),
-    word('yellow', 'Yellow'),
-    word('green', 'Green'),
-    word('orange', 'Orange'),
-    word('purple', 'Purple'),
-    word('pink', 'Pink'),
-    word('black', 'Black'),
-    word('white', 'White'),
+    word('red', 'Red', '#ef3e4a', ['read', 'rad', 'wed']),
+    word('blue', 'Blue', '#2f7de1', ['blew', 'boo']),
+    word('yellow', 'Yellow', '#ffd23f', ['yello', 'jello', 'hello']),
+    word('green', 'Green', '#3fbf4f', ['greene', 'grin']),
+    word('orange', 'Orange', '#ff8c1a', ['orang', 'orange juice']),
+    word('purple', 'Purple', '#8e4bd6', ['purpel', 'puppy']),
+    word('pink', 'Pink', '#ff7eb6', ['pinky', 'peek']),
+    word('black', 'Black', '#2b2d42', ['back', 'block']),
+    word('white', 'White', '#ffffff', ['wide', 'why', 'wife']),
   ],
   lessons: [
     {

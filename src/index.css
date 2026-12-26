@@ -18,7 +18,8 @@ body {
   font-family: var(--font-kid);
   font-size: var(--text-md);
   color: var(--ink);
-  background: linear-gradient(180deg, var(--bg) 0%, var(--bg-deep) 100%);
+  /* El degradado cubre la primera pantalla y luego sigue en color sólido (sin cortes al desplazar). */
+  background: var(--bg-deep) linear-gradient(180deg, var(--bg) 0%, var(--bg-deep) 100vh) no-repeat;
   /* App táctil: sin selección de texto, sin menú al mantener presionado,
      sin rebote ni zoom accidental. */
   user-select: none;
