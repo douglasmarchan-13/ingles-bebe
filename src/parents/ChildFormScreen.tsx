@@ -3,7 +3,13 @@ import { Navigate, useNavigate, useParams } from 'react-router'
 import { Avatar } from '../components/Avatar.tsx'
 import { PicturePad } from '../components/PicturePad.tsx'
 import { archiveChild, createChild, setPicturePassword, updateChild } from '../data/children.ts'
-import { AVATARS, birthYearOptions, NICKNAME_MAX, validateNickname } from '../profiles/catalog.ts'
+import {
+  AVATARS,
+  birthYearOptions,
+  DAILY_LIMITS,
+  NICKNAME_MAX,
+  validateNickname,
+} from '../profiles/catalog.ts'
 import { useSession } from '../state/session.ts'
 import styles from './parents.module.css'
 
@@ -19,6 +25,7 @@ export function ChildFormScreen() {
   const [nickname, setNickname] = useState(existing?.nickname ?? '')
   const [avatar, setAvatar] = useState<string>(existing?.avatar ?? 'fox')
   const [birthYear, setBirthYear] = useState<number | null>(existing?.birthYear ?? null)
+  const [dailyLimit, setDailyLimit] = useState<number | null>(existing?.dailyLimitMinutes ?? null)
   const [touched, setTouched] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -35,7 +42,7 @@ export function ChildFormScreen() {
     setBusy(true)
     setError(null)
     try {
-      const input = { nickname, avatar, birthYear }
+      const input = { nickname, avatar, birthYear, dailyLimitMinutes: dailyLimit }
       if (isNew) await createChild(family.id, input)
       else await updateChild(existing!.id, input)
       await refresh()
@@ -123,6 +130,24 @@ export function ChildFormScreen() {
           ))}
         </select>
         <p className={styles.muted}>Helps us suggest the right level.</p>
+
+        <label className={styles.label} htmlFor="daily-limit">
+          Daily play time
+        </label>
+        <select
+          id="daily-limit"
+          className={styles.select}
+          value={dailyLimit ?? ''}
+          onChange={(e) => setDailyLimit(e.target.value ? Number(e.target.value) : null)}
+        >
+          <option value="">No limit</option>
+          {DAILY_LIMITS.map((m) => (
+            <option key={m} value={m}>
+              {m} minutes
+            </option>
+          ))}
+        </select>
+        <p className={styles.muted}>When time is up, Pip says good night and play stops until tomorrow.</p>
 
         {error && (
           <p className={styles.error} role="alert">

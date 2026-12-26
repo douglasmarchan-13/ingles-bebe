@@ -1,0 +1,193 @@
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.title {
+  margin: 0;
+  font-size: var(--text-md);
+}
+
+.notice {
+  margin: 0;
+  padding: var(--space-1) var(--space-2);
+  border-radius: 12px;
+  background: #fff4c9;
+  font-size: 0.95rem;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-1);
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: var(--space-2) var(--space-1);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  text-align: center;
+}
+
+.tileLabel {
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+}
+
+.tileValue {
+  font-size: 1.35rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* Gráfico */
+.chart {
+  position: relative;
+}
+
+.grid {
+  stroke: #e3e9f0;
+  stroke-width: 1;
+}
+
+.axis {
+  font-size: 11px;
+  fill: var(--ink-soft);
+}
+
+.value {
+  font-size: 12px;
+  font-weight: 600;
+  fill: var(--ink);
+}
+
+.limit {
+  stroke: var(--ink-soft);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 4;
+}
+
+.limitLabel {
+  font-size: 11px;
+  fill: var(--ink-soft);
+  stroke: #fff;
+  stroke-width: 3px;
+  paint-order: stroke;
+}
+
+.chart g[tabindex]:focus {
+  outline: none;
+}
+
+.chart g[tabindex]:focus-visible rect {
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+
+.tooltip {
+  position: absolute;
+  top: 0;
+  translate: -50% 0;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 0.85rem;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.table {
+  margin-top: var(--space-1);
+  font-size: 0.9rem;
+}
+
+.table summary {
+  cursor: pointer;
+  color: var(--ink-soft);
+}
+
+.table table {
+  margin-top: var(--space-1);
+  border-collapse: collapse;
+}
+
+.table th,
+.table td {
+  padding: 4px 12px 4px 0;
+  text-align: left;
+}
+
+/* Mundos */
+.worlds {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.worldRow {
+  display: grid;
+  grid-template-columns: 8.5rem 1fr 2.5rem;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: 0.95rem;
+}
+
+.worldName {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.meter {
+  height: 8px;
+  border-radius: 4px;
+  background: #e3e9f0;
+  overflow: hidden;
+}
+
+.meter span {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+}
+
+.worldCount {
+  text-align: right;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Palabras */
+.count {
+  font-size: 0.9rem;
+  font-weight: 400;
+  color: var(--ink-soft);
+}
+
+.chips {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px 4px 4px;
+  border-radius: var(--radius-pill);
+  background: #f2f6fa;
+  font-size: 0.95rem;
+}

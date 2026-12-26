@@ -4,7 +4,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(31);
+select plan(33);
 
 -- ---------------------------------------------------------------------------
 -- Utilidades para actuar como un usuario
@@ -67,6 +67,14 @@ select lives_ok(
   'Alice agrega un niño a su familia');
 select is((select count(*)::int from children), 1, 'Alice ve a su niño');
 select is((select count(*)::int from tenants), 1, 'Alice solo ve su propia familia');
+
+-- Límite de tiempo diario (Fase 4)
+select throws_ok(
+  $$ update children set daily_limit_minutes = 500 where id = '11111111-1111-1111-1111-111111111111' $$,
+  '23514', null, 'El límite diario debe estar entre 5 y 180 minutos');
+update children set daily_limit_minutes = 20 where id = '11111111-1111-1111-1111-111111111111';
+select is((select daily_limit_minutes::int from list_children((select alice_t from t))), 20,
+  'list_children devuelve el límite diario');
 
 select tests.login('00000000-0000-0000-0000-00000000000b');
 select is((select count(*)::int from children), 0, 'Bob NO ve los niños de Alice');
@@ -166,7 +174,8 @@ select tests.login('00000000-0000-0000-0000-00000000000a');
 select lives_ok($$ select delete_family((select alice_t from t)) $$, 'Alice borra su familia');
 select tests.logout();
 select is((select count(*)::int from children where id = '11111111-1111-1111-1111-111111111111')
-        + (select count(*)::int from lesson_progress) + (select count(*)::int from word_mastery),
+        + (select count(*)::int from lesson_progress where child_id = '11111111-1111-1111-1111-111111111111')
+        + (select count(*)::int from word_mastery where child_id = '11111111-1111-1111-1111-111111111111'),
   0, 'Al borrar la familia se borran todos los datos de sus niños');
 
 select * from finish();

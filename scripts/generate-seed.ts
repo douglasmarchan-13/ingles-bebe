@@ -22,6 +22,11 @@ const lines: string[] = [
   '-- ARCHIVO GENERADO por scripts/generate-seed.ts. No editar a mano.',
   '-- Catálogo de contenido global (mundos, lecciones, palabras).',
   '',
+  '-- El orden es único: se aparta el orden actual para poder insertar lecciones o',
+  '-- mundos en medio sin chocar con los existentes. El upsert pone el orden nuevo.',
+  'update public.worlds set sort_order = sort_order + 100000;',
+  'update public.lessons set sort_order = sort_order + 100000;',
+  '',
 ]
 
 const allWorlds = [...worlds.map((w) => ({ id: w.id, title: w.title, minAge: w.minAge })), ...upcomingWorlds]

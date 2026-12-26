@@ -14,6 +14,7 @@ const family = { id: 't1', name: 'Test family', role: 'owner' as const }
 const mateo = {
   id: 'c1',
   tenantId: 't1',
+  dailyLimitMinutes: null,
   nickname: 'Mateo',
   avatar: 'fox',
   birthYear: 2022,

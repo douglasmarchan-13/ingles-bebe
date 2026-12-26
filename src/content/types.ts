@@ -22,6 +22,10 @@ export interface Word {
   value?: number
   /** Sonido que hace (solo animales): "Moo!". */
   sound?: string
+  /** Orden de Simon Says (cuerpo y acciones): "Touch your nose!". */
+  command?: string
+  /** Oraciones: palabras de otros mundos que dibujan la escena (p. ej. eyes + dog). */
+  scene?: WordId[]
 }
 
 /** Tipos de minijuego. Cada uno tiene su componente en src/games. */
@@ -37,6 +41,17 @@ export type Activity =
   | { type: 'count'; targets: WordId[] }
   /** "Who says moo?": escucha el sonido y toca el animal (solo animales). */
   | { type: 'animal-sound'; targets: WordId[]; choices: 2 | 3 | 4 }
+  /**
+   * Simon Says. En el mundo del cuerpo se toca la parte en un niño dibujado;
+   * en el de acciones el niño hace el movimiento y toca "I did it!".
+   */
+  | { type: 'simon-says'; targets: WordId[] }
+  /** "Paint the fish red!": elige el color y pinta un dibujo (solo colores). */
+  | { type: 'paint'; targets: WordId[] }
+  /** Canción con las palabras del mundo (ver src/content/songs.ts). */
+  | { type: 'song'; song: string }
+  /** Arma la oración tocando las palabras en orden (solo oraciones). */
+  | { type: 'build-sentence'; targets: WordId[] }
 
 export interface Lesson {
   id: string
@@ -63,4 +78,18 @@ export interface World {
  * Clave del audio pregrabado de una palabra: src/assets/audio/<world>/<word>.mp3
  * Si el archivo no existe, la app usa la voz del sistema.
  */
+/** Una línea de canción y las palabras (dibujos) que se iluminan con ella. */
+export interface SongLine {
+  text: string
+  words: WordId[]
+}
+
+export interface Song {
+  id: string
+  title: string
+  /** Mundo cuyas palabras usa la canción. */
+  worldId: string
+  lines: SongLine[]
+}
+
 export const audioKey = (worldId: string, wordId: WordId) => `${worldId}/${wordId}`

@@ -122,18 +122,37 @@ export async function startPlaySession(child: ChildRef, now = new Date()): Promi
   return id
 }
 
-export async function endPlaySession(
+/**
+ * Actualiza la hora de fin de la sesión. Se llama cada minuto mientras se
+ * juega (así, si el teléfono cierra la app de golpe, el tiempo no se pierde)
+ * y al salir. Reemplaza la versión pendiente para no llenar el outbox.
+ */
+export async function touchPlaySession(
   child: ChildRef,
   sessionId: string,
   startedAt: string,
   now = new Date(),
 ): Promise<void> {
   const iso = now.toISOString()
-  await localdb.outbox.add(
-    outbox(
-      'play_sessions',
-      { id: sessionId, child_id: child.id, tenant_id: child.tenantId, started_at: startedAt, ended_at: iso },
-      iso,
-    ),
-  )
+  await localdb.transaction('rw', localdb.outbox, async () => {
+    await localdb.outbox
+      .filter((o) => o.table === 'play_sessions' && o.payload.id === sessionId && o.tries === 0)
+      .delete()
+    await localdb.outbox.add(
+      outbox(
+        'play_sessions',
+        {
+          id: sessionId,
+          child_id: child.id,
+          tenant_id: child.tenantId,
+          started_at: startedAt,
+          ended_at: iso,
+        },
+        iso,
+      ),
+    )
+  })
 }
+
+/** Cierra la sesión de juego (al salir de la zona de juego). */
+export const endPlaySession = touchPlaySession

@@ -45,14 +45,14 @@ isOneToOne: true
                   ]
                 },"children": {
                   Row: {
-                    "archived_at": string | null,"avatar": string,"birth_year": number | null,"created_at": string,"id": string,"nickname": string,"tenant_id": string,"updated_at": string
+                    "archived_at": string | null,"avatar": string,"birth_year": number | null,"created_at": string,"daily_limit_minutes": number | null,"id": string,"nickname": string,"tenant_id": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "archived_at"?: string | null,"avatar"?: string,"birth_year"?: number | null,"created_at"?: string,"id"?: string,"nickname": string,"tenant_id": string,"updated_at"?: string
+                    "archived_at"?: string | null,"avatar"?: string,"birth_year"?: number | null,"created_at"?: string,"daily_limit_minutes"?: number | null,"id"?: string,"nickname": string,"tenant_id": string,"updated_at"?: string
                   }
                   Update: {
-                    "archived_at"?: string | null,"avatar"?: string,"birth_year"?: number | null,"created_at"?: string,"id"?: string,"nickname"?: string,"tenant_id"?: string,"updated_at"?: string
+                    "archived_at"?: string | null,"avatar"?: string,"birth_year"?: number | null,"created_at"?: string,"daily_limit_minutes"?: number | null,"id"?: string,"nickname"?: string,"tenant_id"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -310,7 +310,7 @@ isOneToOne: false
                            },
 "list_children":
 { Args: { "p_tenant_id": string }; Returns: {
-              "avatar": string,"birth_year": number,"created_at": string,"has_picture_password": boolean,"id": string,"nickname": string,"tenant_id": string
+              "avatar": string,"birth_year": number,"created_at": string,"daily_limit_minutes": number,"has_picture_password": boolean,"id": string,"nickname": string,"tenant_id": string
             }[]
                            },
 "normalize_picture_password":

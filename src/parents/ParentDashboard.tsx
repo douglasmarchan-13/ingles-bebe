@@ -70,18 +70,31 @@ export function ParentDashboard() {
               <div className={styles.rowMain}>
                 <strong>{child.nickname}</strong>
                 <span className={styles.muted}>
-                  {[ageLabel(child.birthYear), child.hasPicturePassword && '🔐 picture password']
+                  {[
+                    ageLabel(child.birthYear),
+                    child.dailyLimitMinutes && `⏱ ${child.dailyLimitMinutes} min a day`,
+                    child.hasPicturePassword && '🔐 picture password',
+                  ]
                     .filter(Boolean)
                     .join(' · ')}
                 </span>
               </div>
-              <button
-                type="button"
-                className={styles.secondary}
-                onClick={() => navigate(`/parents/children/${child.id}`)}
-              >
-                Edit
-              </button>
+              <div className={styles.rowActions}>
+                <button
+                  type="button"
+                  className={styles.secondary}
+                  onClick={() => navigate(`/parents/children/${child.id}/report`)}
+                >
+                  Progress
+                </button>
+                <button
+                  type="button"
+                  className={styles.secondary}
+                  onClick={() => navigate(`/parents/children/${child.id}`)}
+                >
+                  Edit
+                </button>
+              </div>
             </li>
           ))}
         </ul>

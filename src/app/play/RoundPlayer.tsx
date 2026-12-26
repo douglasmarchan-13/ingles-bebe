@@ -1,4 +1,13 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactElement,
+  type ReactNode,
+} from 'react'
 import { useNavigate } from 'react-router'
 import { motion } from 'motion/react'
 import { Mascot, type MascotMood } from '../../components/Mascot.tsx'
@@ -18,6 +27,10 @@ import { SayItGame } from '../../games/SayItGame.tsx'
 import { DragDropGame } from '../../games/DragDropGame.tsx'
 import { CountGame } from '../../games/CountGame.tsx'
 import { AnimalSoundGame } from '../../games/AnimalSoundGame.tsx'
+import { SimonSaysGame } from '../../games/SimonSaysGame.tsx'
+import { PaintGame } from '../../games/PaintGame.tsx'
+import { SongGame } from '../../games/SongGame.tsx'
+import { BuildSentenceGame } from '../../games/BuildSentenceGame.tsx'
 import styles from './LessonScreen.module.css'
 
 export interface PlayRound {
@@ -25,7 +38,11 @@ export interface PlayRound {
   round: Round
 }
 
-function GameFor({ world, round, onFinish }: PlayRound & { onFinish: (r: GameResult) => void }) {
+function GameFor({
+  world,
+  round,
+  onFinish,
+}: PlayRound & { onFinish: (r: GameResult) => void }): ReactElement {
   switch (round.kind) {
     case 'intro':
       return <IntroGame world={world} round={round} onFinish={onFinish} />
@@ -43,6 +60,14 @@ function GameFor({ world, round, onFinish }: PlayRound & { onFinish: (r: GameRes
       return <CountGame world={world} round={round} onFinish={onFinish} />
     case 'animal-sound':
       return <AnimalSoundGame world={world} round={round} onFinish={onFinish} />
+    case 'simon-says':
+      return <SimonSaysGame world={world} round={round} onFinish={onFinish} />
+    case 'paint':
+      return <PaintGame world={world} round={round} onFinish={onFinish} />
+    case 'song':
+      return <SongGame world={world} round={round} onFinish={onFinish} />
+    case 'build-sentence':
+      return <BuildSentenceGame world={world} round={round} onFinish={onFinish} />
   }
 }
 

@@ -60,6 +60,7 @@ export function IntroGame({ world, round, onFinish }: GameProps<'intro'>) {
       </motion.button>
       <motion.p
         className={styles.word}
+        data-long={word.text.length > 9}
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.4 }}

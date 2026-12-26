@@ -31,6 +31,14 @@ export async function prompt(world: World, phrase: string, word: Word): Promise<
   await sayWord(world, word)
 }
 
+/**
+ * Cómo se pide "toca el correcto" en cada mundo: "Where is red?" suena bien,
+ * pero "Where is jump?" no; para acciones, pronombres y oraciones es "Find…".
+ */
+export function findPhrase(world: World): string {
+  return ['actions', 'pronouns', 'sentences'].includes(world.id) ? 'Find' : 'Where is'
+}
+
 export function wordById(world: World, id: string): Word {
   const word = world.words.find((w) => w.id === id)
   if (!word) throw new Error(`Unknown word ${id} in world ${world.id}`)

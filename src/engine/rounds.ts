@@ -1,4 +1,5 @@
 import type { Lesson, World, WordId } from '../content/types.ts'
+import { sentenceTiles } from '../content/validate.ts'
 import { shuffle, type Rng } from './random.ts'
 
 /**
@@ -14,6 +15,16 @@ export type Round =
   | { kind: 'drag-drop'; target: WordId; items: WordId[] }
   | { kind: 'count'; target: WordId }
   | { kind: 'animal-sound'; target: WordId; options: WordId[] }
+  /** options: lo que se puede tocar (en el cuerpo, las partes ya enseñadas). */
+  | { kind: 'simon-says'; target: WordId; options: WordId[] }
+  | { kind: 'paint'; target: WordId; palette: WordId[]; picture: PaintPicture }
+  | { kind: 'song'; song: string }
+  | { kind: 'build-sentence'; target: WordId; tiles: string[] }
+
+/** Dibujos para pintar (cada uno tiene su silueta en src/art/PaintArt.tsx). */
+export const PAINT_PICTURES = ['fish', 'house', 'balloon', 'flower', 'car', 'butterfly'] as const
+export type PaintPicture = (typeof PAINT_PICTURES)[number]
+const PALETTE_SIZE = 4
 
 const BALLOONS_PER_ROUND = 8
 const TARGET_BALLOONS = 3
@@ -94,9 +105,48 @@ export function buildRounds(world: World, lesson: Lesson, rng: Rng = Math.random
           rounds.push({ kind: 'animal-sound', target, options: shuffle([target, ...others], rng) })
         }
         break
+
+      case 'simon-says':
+        for (const target of activity.targets) rounds.push({ kind: 'simon-says', target, options: known })
+        break
+
+      case 'paint': {
+        const pictures = shuffle([...PAINT_PICTURES], rng)
+        activity.targets.forEach((target, i) => {
+          const others = distractors(target, known, PALETTE_SIZE - 1, rng)
+          rounds.push({
+            kind: 'paint',
+            target,
+            palette: shuffle([target, ...others], rng),
+            picture: pictures[i % pictures.length],
+          })
+        })
+        break
+      }
+
+      case 'song':
+        rounds.push({ kind: 'song', song: activity.song })
+        break
+
+      case 'build-sentence':
+        for (const target of activity.targets) {
+          const text = world.words.find((w) => w.id === target)?.text ?? ''
+          rounds.push({ kind: 'build-sentence', target, tiles: scrambled(sentenceTiles(text), rng) })
+        }
+        break
     }
   }
   return rounds
+}
+
+/** Desordena las fichas sin dejarlas en el orden correcto (si se puede). */
+export function scrambled(tiles: string[], rng: Rng): string[] {
+  if (new Set(tiles).size < 2) return [...tiles]
+  for (let i = 0; i < 10; i++) {
+    const s = shuffle(tiles, rng)
+    if (s.some((t, j) => t !== tiles[j])) return s
+  }
+  return [...tiles].reverse()
 }
 
 /** Palabras que practica una ronda (para la repetición espaciada). */
@@ -110,8 +160,13 @@ export function roundWords(round: Round): WordId[] {
     case 'drag-drop':
     case 'count':
     case 'animal-sound':
+    case 'simon-says':
+    case 'paint':
+    case 'build-sentence':
       return [round.target]
     case 'memory':
       return [...new Set(round.cards)]
+    case 'song':
+      return []
   }
 }

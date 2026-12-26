@@ -31,17 +31,33 @@ describe('flujo de familia (Supabase local)', () => {
     expect(await getMyFamily()).toEqual({ id: tenantId, name: 'Integration family', role: 'owner' })
 
     // 3. Agrega dos niños.
-    const mateoId = await createChild(tenantId, { nickname: ' Mateo ', avatar: 'fox', birthYear: 2022 })
-    const sofiaId = await createChild(tenantId, { nickname: 'Sofia', avatar: 'bunny', birthYear: null })
+    const mateoId = await createChild(tenantId, {
+      nickname: ' Mateo ',
+      avatar: 'fox',
+      birthYear: 2022,
+      dailyLimitMinutes: 20,
+    })
+    const sofiaId = await createChild(tenantId, {
+      nickname: 'Sofia',
+      avatar: 'bunny',
+      birthYear: null,
+      dailyLimitMinutes: null,
+    })
     let kids = await listChildren(tenantId)
     expect(kids.map((k) => k.nickname)).toEqual(['Mateo', 'Sofia'])
     expect(kids.every((k) => !k.hasPicturePassword)).toBe(true)
+    expect(kids.map((k) => k.dailyLimitMinutes)).toEqual([20, null])
 
     // Se guardan también en el teléfono para jugar sin internet.
     expect(await localdb.children.where('tenantId').equals(tenantId).count()).toBe(2)
 
     // 4. Edita un perfil.
-    await updateChild(sofiaId, { nickname: 'Sofi', avatar: 'panda', birthYear: 2020 })
+    await updateChild(sofiaId, {
+      nickname: 'Sofi',
+      avatar: 'panda',
+      birthYear: 2020,
+      dailyLimitMinutes: null,
+    })
 
     // 5. Contraseña de dibujos.
     await setPicturePassword(mateoId, ['dog', 'apple', 'star'])
@@ -59,7 +75,12 @@ describe('flujo de familia (Supabase local)', () => {
     await expect(verifyPicturePassword(mateoId, ['dog', 'apple', 'star'])).rejects.toBeTruthy()
     await expect(deleteFamily(tenantId)).rejects.toBeTruthy()
     await expect(
-      createChild(tenantId, { nickname: 'Intruder', avatar: 'cat', birthYear: null }),
+      createChild(tenantId, {
+        nickname: 'Intruder',
+        avatar: 'cat',
+        birthYear: null,
+        dailyLimitMinutes: null,
+      }),
     ).rejects.toBeTruthy()
     await signOut()
   })
@@ -67,7 +88,12 @@ describe('flujo de familia (Supabase local)', () => {
   it('archivar oculta el perfil y borrar la familia elimina todo', async () => {
     await signUp(`parent-${unique()}@test.local`, PASSWORD)
     const tenantId = await createFamily('Temp family')
-    const id = await createChild(tenantId, { nickname: 'Leo', avatar: 'lion', birthYear: null })
+    const id = await createChild(tenantId, {
+      nickname: 'Leo',
+      avatar: 'lion',
+      birthYear: null,
+      dailyLimitMinutes: null,
+    })
 
     await archiveChild(id)
     expect(await listChildren(tenantId)).toEqual([])
@@ -81,10 +107,15 @@ describe('flujo de familia (Supabase local)', () => {
     await signUp(`parent-${unique()}@test.local`, PASSWORD)
     const tenantId = await createFamily('Big family')
     for (let i = 1; i <= 10; i++) {
-      await createChild(tenantId, { nickname: `Kid ${i}`, avatar: 'bear', birthYear: null })
+      await createChild(tenantId, {
+        nickname: `Kid ${i}`,
+        avatar: 'bear',
+        birthYear: null,
+        dailyLimitMinutes: null,
+      })
     }
     await expect(
-      createChild(tenantId, { nickname: 'Kid 11', avatar: 'bear', birthYear: null }),
+      createChild(tenantId, { nickname: 'Kid 11', avatar: 'bear', birthYear: null, dailyLimitMinutes: null }),
     ).rejects.toThrow('up to 10 profiles')
     await deleteFamily(tenantId)
     await signOut()
@@ -100,7 +131,12 @@ describe('sincronización del progreso (Supabase local)', () => {
 
     await signUp(`parent-${unique()}@test.local`, PASSWORD)
     const tenantId = await createFamily('Sync family')
-    const childId = await createChild(tenantId, { nickname: 'Mia', avatar: 'cat', birthYear: null })
+    const childId = await createChild(tenantId, {
+      nickname: 'Mia',
+      avatar: 'cat',
+      birthYear: null,
+      dailyLimitMinutes: null,
+    })
     const child = { id: childId, tenantId }
 
     // Juega en el "teléfono 1".
@@ -115,7 +151,8 @@ describe('sincronización del progreso (Supabase local)', () => {
       ]),
     )
     await endPlaySession(child, session, new Date(Date.now() - 60_000).toISOString())
-    expect(await flushOutbox()).toBe(5)
+    // 1 lección + 2 palabras + 1 sesión (el fin reemplaza al inicio pendiente).
+    expect(await flushOutbox()).toBe(4)
     expect(await localdb.outbox.count()).toBe(0)
 
     const server = await supabase

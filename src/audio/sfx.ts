@@ -39,6 +39,11 @@ function play(notes: Note[]) {
   }
 }
 
+/** Melodía de caja de música (para las canciones): una nota cada `step` segundos. */
+export function melody(freqs: number[], step = 0.32): void {
+  play(freqs.map((freq, i) => ({ freq, at: i * step, dur: step * 1.6, type: 'triangle', gain: 0.07 })))
+}
+
 export const sfx = {
   /** Toque suave en cualquier botón. */
   tap: () => play([{ freq: 660, at: 0, dur: 0.08, type: 'triangle', gain: 0.06 }]),

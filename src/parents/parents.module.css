@@ -187,6 +187,7 @@
 
 .row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
   padding: var(--space-1) var(--space-2);
@@ -238,4 +239,15 @@
 .prose h2 {
   font-size: 1.2rem;
   margin: var(--space-2) 0 0;
+}
+
+/* Los botones van en su propia línea, debajo del nombre. */
+.rowActions {
+  display: flex;
+  flex-basis: 100%;
+  gap: var(--space-1);
+}
+
+.rowActions > button {
+  flex: 1;
 }

@@ -2,15 +2,19 @@ import { supabase } from '../lib/supabase.ts'
 import { localdb, type LocalChild } from '../lib/localdb.ts'
 import { localPictureHash } from '../profiles/pictureHash.ts'
 
-export type Child = Omit<LocalChild, 'pictureHash' | 'birthYear'> & { birthYear: number | null }
+export type Child = Omit<LocalChild, 'pictureHash' | 'birthYear' | 'dailyLimitMinutes'> & {
+  birthYear: number | null
+  dailyLimitMinutes: number | null
+}
 
 export interface ChildInput {
   nickname: string
   avatar: string
   birthYear: number | null
+  dailyLimitMinutes: number | null
 }
 
-function isNetworkError(error: unknown): boolean {
+export function isNetworkError(error: unknown): boolean {
   if (typeof navigator !== 'undefined' && !navigator.onLine) return true
   return error instanceof TypeError || String((error as { message?: string })?.message).includes('fetch')
 }
@@ -29,6 +33,7 @@ export async function listChildren(tenantId: string): Promise<Child[]> {
       nickname: row.nickname,
       avatar: row.avatar,
       birthYear: row.birth_year ?? null,
+      dailyLimitMinutes: row.daily_limit_minutes ?? null,
       hasPicturePassword: row.has_picture_password,
     }))
     await cacheChildren(tenantId, children)
@@ -36,7 +41,11 @@ export async function listChildren(tenantId: string): Promise<Child[]> {
   } catch (error) {
     if (!isNetworkError(error)) throw error
     const cached = await localdb.children.where('tenantId').equals(tenantId).sortBy('nickname')
-    return cached.map(({ pictureHash: _hash, ...c }) => ({ ...c, birthYear: c.birthYear ?? null }))
+    return cached.map(({ pictureHash: _hash, ...c }) => ({
+      ...c,
+      birthYear: c.birthYear ?? null,
+      dailyLimitMinutes: c.dailyLimitMinutes ?? null,
+    }))
   }
 }
 
@@ -64,6 +73,7 @@ export async function createChild(tenantId: string, input: ChildInput): Promise<
       nickname: input.nickname.trim(),
       avatar: input.avatar,
       birth_year: input.birthYear,
+      daily_limit_minutes: input.dailyLimitMinutes,
     })
     .select('id')
     .single()
@@ -79,7 +89,12 @@ export async function createChild(tenantId: string, input: ChildInput): Promise<
 export async function updateChild(id: string, input: ChildInput): Promise<void> {
   const { error } = await supabase
     .from('children')
-    .update({ nickname: input.nickname.trim(), avatar: input.avatar, birth_year: input.birthYear })
+    .update({
+      nickname: input.nickname.trim(),
+      avatar: input.avatar,
+      birth_year: input.birthYear,
+      daily_limit_minutes: input.dailyLimitMinutes,
+    })
     .eq('id', id)
   if (error) throw error
 }

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { motion, useAnimationControls } from 'motion/react'
 import { WordArt } from '../art/WordArt.tsx'
 import { sfx } from '../audio/sfx.ts'
-import { praise, prompt, sayPhrase, sayWord, wait, wordById } from './speech.ts'
+import { findPhrase, praise, prompt, sayPhrase, sayWord, wait, wordById } from './speech.ts'
 import { useLessonStage } from './useCelebrate.ts'
 import type { GameProps } from './types.ts'
 import type { Word } from '../content/types.ts'
@@ -14,7 +14,7 @@ export const HINT_AFTER = 2
 /** "Where is red?": escucha la palabra y toca el dibujo correcto. */
 export function ListenTapGame({ world, round, onFinish }: GameProps<'listen-tap'>) {
   const target = wordById(world, round.target)
-  const ask = useCallback(() => prompt(world, 'Where is', target), [world, target])
+  const ask = useCallback(() => prompt(world, findPhrase(world), target), [world, target])
   return (
     <ChoiceGame world={world} target={round.target} options={round.options} ask={ask} onFinish={onFinish} />
   )

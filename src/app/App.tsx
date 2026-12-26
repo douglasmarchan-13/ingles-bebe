@@ -13,11 +13,13 @@ import { StickerBook } from './play/StickerBook.tsx'
 import { Wardrobe } from './play/Wardrobe.tsx'
 import { startAutoSync } from '../progress/sync.ts'
 import { DesignScreen } from './screens/DesignScreen.tsx'
+import { DesignGameScreen } from './screens/DesignGameScreen.tsx'
 import { ComingSoonScreen } from './screens/ComingSoonScreen.tsx'
 import { ParentGuard } from '../parents/ParentGuard.tsx'
 import { LoginScreen } from '../parents/LoginScreen.tsx'
 import { FamilySetupScreen } from '../parents/FamilySetupScreen.tsx'
 import { ParentDashboard } from '../parents/ParentDashboard.tsx'
+import { ChildReportScreen } from '../parents/ChildReportScreen.tsx'
 import { ChildFormScreen } from '../parents/ChildFormScreen.tsx'
 import { ResetPasswordScreen } from '../parents/ResetPasswordScreen.tsx'
 import { PrivacyScreen } from '../parents/PrivacyScreen.tsx'
@@ -55,9 +57,11 @@ export function App() {
             <Route index element={<ParentDashboard />} />
             <Route path="children/new" element={<ChildFormScreen key="new" />} />
             <Route path="children/:childId" element={<ChildFormScreen />} />
+            <Route path="children/:childId/report" element={<ChildReportScreen />} />
           </Route>
 
           {import.meta.env.DEV && <Route path="/design" element={<DesignScreen />} />}
+          {import.meta.env.DEV && <Route path="/design/game/:kind" element={<DesignGameScreen />} />}
           <Route path="*" element={<ComingSoonScreen />} />
         </Routes>
       </BrowserRouter>

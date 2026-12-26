@@ -197,3 +197,9 @@
   font-size: var(--text-md);
   color: var(--ink-soft);
 }
+
+/* Oraciones: texto más chico para que quepa en una o dos líneas. */
+.word[data-long='true'] {
+  font-size: var(--text-lg);
+  max-width: 340px;
+}

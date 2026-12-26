@@ -1,4 +1,5 @@
 import type { Activity, World, WordId } from './types.ts'
+import { songById } from './songs.ts'
 
 const ID = /^[a-z0-9-]{1,60}$/
 const MAX_NEW_WORDS_PER_LESSON = 4
@@ -13,6 +14,8 @@ export function activityWords(activity: Activity): WordId[] {
       return activity.words
     case 'memory':
       return activity.pairs
+    case 'song':
+      return [...new Set(songById(activity.song)?.lines.flatMap((l) => l.words) ?? [])]
     default:
       return activity.targets
   }
@@ -68,6 +71,11 @@ export function validateWorlds(worlds: World[], upcomingIds: string[] = []): str
       }
 
       for (const activity of lesson.activities) {
+        if (activity.type === 'song') {
+          const song = songById(activity.song)
+          if (!song) errors.push(`${where} canción desconocida: ${activity.song}`)
+          else if (song.worldId !== world.id) errors.push(`${where} la canción ${song.id} es de otro mundo`)
+        }
         for (const id of activityWords(activity)) {
           const word = world.words.find((w) => w.id === id)
           if (!word) {
@@ -81,6 +89,24 @@ export function validateWorlds(worlds: World[], upcomingIds: string[] = []): str
           if (activity.type === 'animal-sound' && !word.sound) {
             errors.push(`${where} animal-sound necesita una palabra con sonido: ${id}`)
           }
+          if (activity.type === 'paint' && !word.color) {
+            errors.push(`${where} paint necesita un color: ${id}`)
+          }
+          if (activity.type === 'simon-says' && !word.command) {
+            errors.push(`${where} simon-says necesita una orden (command): ${id}`)
+          }
+          if (activity.type === 'build-sentence' && sentenceTiles(word.text).length < 2) {
+            errors.push(`${where} build-sentence necesita una oración de 2+ palabras: ${id}`)
+          }
+        }
+      }
+    }
+
+    // Las escenas de las oraciones usan palabras de mundos anteriores.
+    for (const w of world.words) {
+      for (const id of w.scene ?? []) {
+        if (!globalWordIds.has(id) || wordIds.has(id)) {
+          errors.push(`[${world.id}] la escena de "${w.id}" usa "${id}", que no es de un mundo anterior`)
         }
       }
     }
@@ -91,4 +117,12 @@ export function validateWorlds(worlds: World[], upcomingIds: string[] = []): str
   }
 
   return errors
+}
+
+/** Fichas de una oración: sus palabras sin puntuación ("Hello, mom!" → Hello, mom). */
+export function sentenceTiles(text: string): string[] {
+  return text
+    .split(/\s+/)
+    .map((t) => t.replace(/[^A-Za-z0-9'-]/g, ''))
+    .filter(Boolean)
 }

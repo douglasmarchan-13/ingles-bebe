@@ -15,6 +15,8 @@ export interface LocalChild {
   nickname: string
   avatar: string
   birthYear?: number | null
+  /** Minutos de juego por día; null = sin límite. */
+  dailyLimitMinutes?: number | null
   hasPicturePassword: boolean
   /** Hash local para verificar la contraseña de dibujos sin internet. */
   pictureHash?: string
@@ -45,6 +47,16 @@ export interface LocalReward {
   unlockedAt: string
 }
 
+/** Tiempo jugado por día en este teléfono (para el límite diario). */
+export interface LocalPlayTime {
+  childId: string
+  /** Día local, YYYY-MM-DD. */
+  day: string
+  seconds: number
+  /** Minutos extra que dio un adulto hoy, en segundos. */
+  bonusSeconds: number
+}
+
 export type OutboxTable = 'lesson_progress' | 'word_mastery' | 'rewards' | 'play_sessions'
 
 export interface OutboxItem {
@@ -62,6 +74,7 @@ export class LocalDB extends Dexie {
   wordMastery!: Dexie.Table<LocalWordMastery, [string, string]>
   rewards!: Dexie.Table<LocalReward, [string, string]>
   outbox!: EntityTable<OutboxItem, 'id'>
+  playTime!: Dexie.Table<LocalPlayTime, [string, string]>
 
   constructor(name = 'little-explorers') {
     super(name)
@@ -72,6 +85,8 @@ export class LocalDB extends Dexie {
       rewards: '[childId+rewardId], childId',
       outbox: '++id, createdAt',
     })
+    // v2 (Fase 4): tiempo de juego diario.
+    this.version(2).stores({ playTime: '[childId+day], childId' })
   }
 }
 

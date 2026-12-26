@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react'
 import type { Word } from '../content/types.ts'
 import { Avatar } from '../components/Avatar.tsx'
+import { WorldArt } from './worldArt.tsx'
+import { worlds } from '../content/index.ts'
 
 /**
  * Ilustración de una palabra (SVG original). Cada mundo registra sus dibujos
@@ -43,9 +45,46 @@ function artFor(worldId: string, word: Word): ReactNode {
       return <Avatar avatar={word.id} size={120} />
     case 'shapes':
       return shapeArt[word.id]
+    case 'family':
+    case 'food':
+    case 'body':
+    case 'actions':
+    case 'pronouns':
+      return <WorldArt worldId={worldId} wordId={word.id} fallback={<Fallback text={word.text} />} />
+    case 'sentences':
+      return word.scene ? <SceneArt scene={word.scene} /> : null
     default:
       return helloArt[word.id]
   }
+}
+
+/** Busca una palabra en cualquier mundo (para las escenas de las oraciones). */
+function findWord(id: string): { worldId: string; word: Word } | null {
+  for (const w of worlds) {
+    const word = w.words.find((x) => x.id === id)
+    if (word) return { worldId: w.id, word }
+  }
+  return null
+}
+
+/** Escena de una oración: los dibujos de sus palabras, juntos en una tarjeta. */
+function SceneArt({ scene }: { scene: string[] }) {
+  const parts = scene.map(findWord).filter((p) => p !== null)
+  // Sin marco propio: la tarjeta donde se muestra ya lo tiene.
+  const scale = parts.length > 2 ? 0.36 : 0.48
+  const step = 120 / parts.length
+  return (
+    <g>
+      {parts.map(({ worldId, word }, i) => {
+        const cx = step * i + step / 2
+        return (
+          <g key={word.id} transform={`translate(${cx - 60 * scale} ${60 - 60 * scale}) scale(${scale})`}>
+            {artFor(worldId, word) ?? <Fallback text={word.text} />}
+          </g>
+        )
+      })}
+    </g>
+  )
 }
 
 const NUMBER_COLORS = [

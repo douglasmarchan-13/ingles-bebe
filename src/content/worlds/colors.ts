@@ -65,6 +65,16 @@ export const colorsWorld: World = {
       ],
     },
     {
+      id: 'colors-paint',
+      title: "Let's paint!",
+      newWords: [],
+      activities: [
+        { type: 'paint', targets: ['red', 'yellow', 'blue', 'green'] },
+        { type: 'listen-tap', targets: ['pink', 'orange'], choices: 4 },
+        { type: 'paint', targets: ['purple', 'orange'] },
+      ],
+    },
+    {
       id: 'colors-boss',
       title: 'Rainbow party!',
       isBoss: true,
@@ -73,6 +83,7 @@ export const colorsWorld: World = {
         { type: 'pop-balloons', targets: ['red', 'green', 'purple', 'white'] },
         { type: 'memory', pairs: ['blue', 'yellow', 'orange', 'pink'] },
         { type: 'listen-tap', targets: ['black', 'green', 'red', 'purple'], choices: 4 },
+        { type: 'paint', targets: ['pink'] },
         { type: 'say-it', words: ['red', 'blue', 'green'] },
       ],
     },

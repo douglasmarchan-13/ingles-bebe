@@ -11,6 +11,7 @@ const {
   recordReviewResult,
   startPlaySession,
   endPlaySession,
+  touchPlaySession,
 } = await import('./progressRepo.ts')
 const { flushOutbox } = await import('./sync.ts')
 
@@ -66,10 +67,23 @@ describe('progreso local', () => {
 
   it('registra inicio y fin de la sesión de juego', async () => {
     const id = await startPlaySession(child, now)
+    // El latido de cada minuto reemplaza la versión pendiente (no llena el outbox).
+    await touchPlaySession(child, id, now.toISOString(), new Date('2026-12-26T10:01:00Z'))
     await endPlaySession(child, id, now.toISOString(), new Date('2026-12-26T10:10:00Z'))
     const items = await localdb.outbox.toArray()
-    expect(items).toHaveLength(2)
-    expect(items[1].payload).toMatchObject({ id, ended_at: '2026-12-26T10:10:00.000Z' })
+    expect(items).toHaveLength(1)
+    expect(items[0].payload).toMatchObject({
+      id,
+      started_at: now.toISOString(),
+      ended_at: '2026-12-26T10:10:00.000Z',
+    })
+  })
+
+  it('no reemplaza una versión que ya se intentó subir', async () => {
+    const id = await startPlaySession(child, now)
+    await localdb.outbox.toCollection().modify({ tries: 1 })
+    await endPlaySession(child, id, now.toISOString(), new Date('2026-12-26T10:10:00Z'))
+    expect(await localdb.outbox.count()).toBe(2)
   })
 })
 

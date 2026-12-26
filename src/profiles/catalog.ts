@@ -40,3 +40,6 @@ export function validateNickname(raw: string): string | null {
   if (nickname.length > NICKNAME_MAX) return `Use ${NICKNAME_MAX} characters or less.`
   return null
 }
+
+/** Opciones de tiempo de juego por día (minutos). Para 3-8 años, poco y seguido. */
+export const DAILY_LIMITS = [10, 15, 20, 30, 45, 60] as const

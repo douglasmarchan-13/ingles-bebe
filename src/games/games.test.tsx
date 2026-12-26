@@ -4,6 +4,10 @@ import userEvent from '@testing-library/user-event'
 import { colorsWorld } from '../content/worlds/colors.ts'
 import { animalsWorld } from '../content/worlds/animals.ts'
 import { numbersWorld } from '../content/worlds/numbers.ts'
+import { bodyWorld } from '../content/worlds/body.ts'
+import { actionsWorld } from '../content/worlds/actions.ts'
+import { sentencesWorld } from '../content/worlds/sentences.ts'
+import { familyWorld } from '../content/worlds/family.ts'
 
 const listenMock = vi.hoisted(() => ({
   canListen: vi.fn(async () => true),
@@ -20,6 +24,10 @@ const { IntroGame } = await import('./IntroGame.tsx')
 const { AnimalSoundGame } = await import('./AnimalSoundGame.tsx')
 const { DragDropGame } = await import('./DragDropGame.tsx')
 const { CountGame } = await import('./CountGame.tsx')
+const { SimonSaysGame } = await import('./SimonSaysGame.tsx')
+const { PaintGame } = await import('./PaintGame.tsx')
+const { BuildSentenceGame } = await import('./BuildSentenceGame.tsx')
+const { SongGame } = await import('./SongGame.tsx')
 
 describe('Listen & Tap', () => {
   it('a la primera: firstTry', async () => {
@@ -180,4 +188,78 @@ describe('juegos de la Fase 3', () => {
     })
     expect(screen.getAllByRole('button', { name: 'Apple' })).toHaveLength(2)
   })
+})
+
+describe('juegos de la Fase 4', () => {
+  const done = (fn: ReturnType<typeof vi.fn>, result: object) =>
+    waitFor(() => expect(fn).toHaveBeenCalledWith(result), { timeout: 6000 })
+
+  it('Simon Says (cuerpo): tocar la parte pedida en el dibujo', async () => {
+    const onFinish = vi.fn()
+    render(
+      <SimonSaysGame
+        world={bodyWorld}
+        round={{ kind: 'simon-says', target: 'nose', options: ['head', 'eyes', 'nose'] }}
+        onFinish={onFinish}
+      />,
+    )
+    expect(screen.queryByRole('button', { name: 'Feet' })).toBeNull() // aún no se enseñó
+    await userEvent.click(screen.getByRole('button', { name: 'Eyes' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Nose' }))
+    await done(onFinish, { firstTry: false, scored: true })
+  })
+
+  it('Simon Says (acciones): después de moverse aparece "I did it!", sin puntaje', async () => {
+    const onFinish = vi.fn()
+    render(
+      <SimonSaysGame
+        world={actionsWorld}
+        round={{ kind: 'simon-says', target: 'jump', options: ['jump'] }}
+        onFinish={onFinish}
+      />,
+    )
+    expect(screen.queryByRole('button', { name: 'I did it!' })).toBeNull()
+    await userEvent.click(await screen.findByRole('button', { name: 'I did it!' }, { timeout: 6000 }))
+    await done(onFinish, { firstTry: true, scored: false })
+  }, 10_000)
+
+  it('Pintar: el color equivocado no termina; el correcto sí', async () => {
+    const onFinish = vi.fn()
+    render(
+      <PaintGame
+        world={colorsWorld}
+        round={{ kind: 'paint', target: 'red', palette: ['blue', 'red', 'yellow'], picture: 'fish' }}
+        onFinish={onFinish}
+      />,
+    )
+    expect(screen.getByRole('img', { name: 'A fish' })).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Blue' }))
+    expect(onFinish).not.toHaveBeenCalled()
+    await userEvent.click(screen.getByRole('button', { name: 'Red' }))
+    await done(onFinish, { firstTry: false, scored: true })
+  })
+
+  it('Armar oración: hay que tocar las palabras en orden', async () => {
+    const onFinish = vi.fn()
+    render(
+      <BuildSentenceGame
+        world={sentencesWorld}
+        round={{ kind: 'build-sentence', target: 'hello-mom', tiles: ['mom', 'Hello'] }}
+        onFinish={onFinish}
+      />,
+    )
+    await userEvent.click(screen.getByRole('button', { name: 'mom' }))
+    expect(screen.getByRole('button', { name: 'mom' })).toBeInTheDocument() // se equivocó: sigue ahí
+    await userEvent.click(screen.getByRole('button', { name: 'Hello' }))
+    await userEvent.click(screen.getByRole('button', { name: 'mom' }))
+    await done(onFinish, { firstTry: false, scored: true })
+  })
+
+  it('Canción: al terminar se puede seguir', async () => {
+    const onFinish = vi.fn()
+    render(<SongGame world={familyWorld} round={{ kind: 'song', song: 'my-family' }} onFinish={onFinish} />)
+    expect(screen.getByRole('heading', { name: /My family/ })).toBeInTheDocument()
+    await userEvent.click(await screen.findByRole('button', { name: 'Next' }, { timeout: 6000 }))
+    expect(onFinish).toHaveBeenCalledWith({ firstTry: true, scored: false })
+  }, 10_000)
 })

@@ -40,6 +40,12 @@
   --world-numbers: var(--brand-sky);
   --world-animals: var(--brand-grass);
   --world-shapes: var(--brand-grape);
+  --world-family: #ff9f6b;
+  --world-food: #ffb547;
+  --world-body: #5ed3c4;
+  --world-actions: #7bd94f;
+  --world-pronouns: #b98cf2;
+  --world-sentences: #6fb6ff;
 
   /* Tipografía */
   --font-kid: 'Fredoka Variable', 'Baloo 2', 'Comic Sans MS', system-ui, sans-serif;

@@ -50,10 +50,30 @@ function phraseMatches(heard: string, target: string): boolean {
   return false
 }
 
+/** Fracción de palabras de una oración que debe reconocerse. */
+export const SENTENCE_MATCH = 0.75
+
+/**
+ * Oraciones: basta con reconocer la mayoría de sus palabras, en cualquier
+ * orden ("I see dog" vale por "I see a dog").
+ */
+function sentenceMatches(heard: string, target: string): boolean {
+  const wanted = target.split(' ')
+  if (wanted.length < 3) return false
+  const said = heard.split(' ')
+  const found = wanted.filter((w) =>
+    said.some((h) => h === w || (w.length >= 4 && editDistance(h, w) <= 1)),
+  ).length
+  return found >= Math.ceil(wanted.length * SENTENCE_MATCH)
+}
+
 export function saidWord(transcripts: string[], word: Word): boolean {
   const wanted = targets(word)
   return transcripts.some((t) => {
     const heard = normalize(t)
-    return heard.length > 0 && wanted.some((target) => phraseMatches(heard, target))
+    return (
+      heard.length > 0 &&
+      wanted.some((target) => phraseMatches(heard, target) || sentenceMatches(heard, target))
+    )
   })
 }
