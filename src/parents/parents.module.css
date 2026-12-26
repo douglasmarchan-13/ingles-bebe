@@ -1,0 +1,241 @@
+/* Estilos de la zona de padres: más sobria y compacta que la de los niños,
+   pero con los mismos colores y la misma tipografía. */
+
+.page {
+  min-height: 100%;
+  padding: calc(var(--space-3) + var(--safe-top)) var(--space-2) calc(var(--space-4) + var(--safe-bottom));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: 1.05rem;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.header {
+  width: 100%;
+  max-width: 520px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.card {
+  width: 100%;
+  max-width: 520px;
+  padding: var(--space-3);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: 0 6px 0 rgba(43, 45, 66, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.title {
+  margin: 0;
+  font-size: 1.6rem;
+  color: var(--brand-grape-dark);
+}
+
+.subtitle {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.muted {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+}
+
+.label {
+  font-weight: 600;
+}
+
+.input,
+.select {
+  width: 100%;
+  min-height: 52px;
+  padding: 0 var(--space-2);
+  border: 2px solid #cfd8e3;
+  border-radius: var(--radius-md);
+  background: #fff;
+  font: inherit;
+  font-size: 1.15rem;
+  color: var(--ink);
+}
+
+.input:focus,
+.select:focus {
+  border-color: var(--brand-grape);
+  outline: none;
+}
+
+.input[aria-invalid='true'] {
+  border-color: var(--brand-berry-dark);
+}
+
+.check {
+  display: flex;
+  gap: var(--space-1);
+  align-items: flex-start;
+  line-height: 1.4;
+}
+
+.check input {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  accent-color: var(--brand-grape);
+}
+
+.error {
+  margin: 0;
+  color: var(--brand-berry-dark);
+  font-weight: 600;
+}
+
+.notice {
+  margin: 0;
+  padding: var(--space-2);
+  border-radius: var(--radius-md);
+  background: #fff6d6;
+}
+
+.primary,
+.secondary,
+.danger {
+  min-height: 56px;
+  padding: 0 var(--space-3);
+  border: none;
+  border-radius: var(--radius-pill);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.primary {
+  background: var(--brand-grape);
+  color: #fff;
+  box-shadow: 0 4px 0 var(--brand-grape-dark);
+}
+
+.secondary {
+  background: #eef2f7;
+  color: var(--ink);
+}
+
+.danger {
+  background: #ffe1ec;
+  color: var(--brand-berry-dark);
+}
+
+.primary:disabled,
+.secondary:disabled,
+.danger:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.link {
+  align-self: center;
+  min-height: 44px;
+  padding: 0 var(--space-2);
+  border: none;
+  background: none;
+  font: inherit;
+  color: var(--brand-grape-dark);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-1);
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  background: #eef2f7;
+}
+
+.tab {
+  min-height: 48px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tab[aria-selected='true'] {
+  background: #fff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-md);
+  background: #f6f9fc;
+}
+
+.rowMain {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.avatarGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-1);
+}
+
+.avatarOption {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border: 3px solid transparent;
+  border-radius: var(--radius-md);
+  background: #f6f9fc;
+  cursor: pointer;
+}
+
+.avatarOption[aria-checked='true'] {
+  border-color: var(--brand-grape);
+  background: #f1ebff;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.actions > * {
+  flex: 1 1 auto;
+}
+
+.prose {
+  line-height: 1.55;
+}
+
+.prose h2 {
+  font-size: 1.2rem;
+  margin: var(--space-2) 0 0;
+}

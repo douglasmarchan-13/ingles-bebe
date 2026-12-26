@@ -1,6 +1,8 @@
 import { Mascot, type MascotMood } from '../../components/Mascot.tsx'
 import { BigButton, type ButtonColor } from '../../components/BigButton.tsx'
 import { worlds, upcomingWorlds } from '../../content/index.ts'
+import { Avatar } from '../../components/Avatar.tsx'
+import { AVATARS } from '../../profiles/catalog.ts'
 import styles from './DesignScreen.module.css'
 
 const moods: MascotMood[] = ['happy', 'cheer', 'thinking', 'sleepy']
@@ -19,6 +21,18 @@ export function DesignScreen() {
             <figure key={m} className={styles.figure}>
               <Mascot mood={m} size={140} />
               <figcaption>{m}</figcaption>
+            </figure>
+          ))}
+        </div>
+      </section>
+
+      <section>
+        <h2>Avatars</h2>
+        <div className={styles.row}>
+          {AVATARS.map((a) => (
+            <figure key={a} className={styles.figure}>
+              <Avatar avatar={a} size={96} />
+              <figcaption>{a}</figcaption>
             </figure>
           ))}
         </div>

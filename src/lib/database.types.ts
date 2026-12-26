@@ -308,6 +308,11 @@ isOneToOne: false
 "is_tenant_owner":
 { Args: { "p_tenant_id": string }; Returns: boolean
                            },
+"list_children":
+{ Args: { "p_tenant_id": string }; Returns: {
+              "avatar": string,"birth_year": number,"created_at": string,"has_picture_password": boolean,"id": string,"nickname": string,"tenant_id": string
+            }[]
+                           },
 "normalize_picture_password":
 { Args: { "p_sequence": (string)[] }; Returns: string
                            },

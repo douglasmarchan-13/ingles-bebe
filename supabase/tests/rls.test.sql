@@ -4,7 +4,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(27);
+select plan(31);
 
 -- ---------------------------------------------------------------------------
 -- Utilidades para actuar como un usuario
@@ -117,6 +117,26 @@ select tests.login('00000000-0000-0000-0000-00000000000b');
 select throws_ok(
   $$ select verify_child_picture_password('11111111-1111-1111-1111-111111111111', array['dog','apple','star']) $$,
   'P0002', null, 'Bob NO puede probar contraseñas de niños ajenos');
+
+-- ---------------------------------------------------------------------------
+-- list_children (Fase 1)
+-- ---------------------------------------------------------------------------
+select is((select count(*)::int from list_children((select alice_t from t))), 0,
+  'Bob NO lista los niños de Alice');
+
+select tests.login('00000000-0000-0000-0000-00000000000a');
+select results_eq(
+  $$ select nickname, has_picture_password from list_children((select alice_t from t)) $$,
+  $$ values ('Mateo'::text, true) $$,
+  'Alice lista a su niño y ve que tiene contraseña de dibujos');
+update children set archived_at = now() where id = '11111111-1111-1111-1111-111111111111';
+select is((select count(*)::int from list_children((select alice_t from t))), 0,
+  'Los perfiles archivados no aparecen');
+update children set archived_at = null where id = '11111111-1111-1111-1111-111111111111';
+
+select tests.login_anon();
+select throws_ok($$ select * from list_children((select alice_t from t)) $$, '42501', null,
+  'Un anónimo NO puede llamar list_children');
 
 -- ---------------------------------------------------------------------------
 -- Anónimos y contenido

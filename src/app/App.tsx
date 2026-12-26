@@ -1,19 +1,49 @@
+import { useEffect } from 'react'
 import { BrowserRouter, Route, Routes } from 'react-router'
 import { MotionConfig } from 'motion/react'
+import { useSession } from '../state/session.ts'
 import { HomeScreen } from './screens/HomeScreen.tsx'
+import { WhoScreen } from './screens/WhoScreen.tsx'
+import { PicturePasswordScreen } from './screens/PicturePasswordScreen.tsx'
+import { PlayScreen } from './screens/PlayScreen.tsx'
 import { DesignScreen } from './screens/DesignScreen.tsx'
 import { ComingSoonScreen } from './screens/ComingSoonScreen.tsx'
+import { ParentGuard } from '../parents/ParentGuard.tsx'
+import { LoginScreen } from '../parents/LoginScreen.tsx'
+import { FamilySetupScreen } from '../parents/FamilySetupScreen.tsx'
+import { ParentDashboard } from '../parents/ParentDashboard.tsx'
+import { ChildFormScreen } from '../parents/ChildFormScreen.tsx'
+import { ResetPasswordScreen } from '../parents/ResetPasswordScreen.tsx'
+import { PrivacyScreen } from '../parents/PrivacyScreen.tsx'
 
 export function App() {
+  const init = useSession((s) => s.init)
+  useEffect(() => init(), [init])
+
   return (
     // Respeta la preferencia del sistema de reducir animaciones.
     <MotionConfig reducedMotion="user">
       <BrowserRouter>
         <Routes>
+          {/* Niños */}
           <Route path="/" element={<HomeScreen />} />
-          {/* Fase 1: "Who's playing?", login de padres, zona de padres */}
-          <Route path="/who" element={<ComingSoonScreen />} />
-          <Route path="/parents" element={<ComingSoonScreen />} />
+          <Route path="/who" element={<WhoScreen />} />
+          <Route path="/who/:childId" element={<PicturePasswordScreen />} />
+          <Route path="/play" element={<PlayScreen />} />
+
+          {/* Adultos (sin candado: hay que escribir correo y contraseña) */}
+          <Route path="/parents/login" element={<LoginScreen />} />
+          <Route path="/parents/setup" element={<FamilySetupScreen />} />
+          <Route path="/parents/reset-password" element={<ResetPasswordScreen />} />
+          <Route path="/privacy" element={<PrivacyScreen />} />
+
+          {/* Zona de padres (con candado para adultos) */}
+          <Route path="/parents" element={<ParentGuard />}>
+            <Route index element={<ParentDashboard />} />
+            <Route path="children/new" element={<ChildFormScreen key="new" />} />
+            <Route path="children/:childId" element={<ChildFormScreen />} />
+          </Route>
+
           {import.meta.env.DEV && <Route path="/design" element={<DesignScreen />} />}
           <Route path="*" element={<ComingSoonScreen />} />
         </Routes>

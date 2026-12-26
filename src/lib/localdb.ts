@@ -14,7 +14,10 @@ export interface LocalChild {
   tenantId: string
   nickname: string
   avatar: string
+  birthYear?: number | null
   hasPicturePassword: boolean
+  /** Hash local para verificar la contraseña de dibujos sin internet. */
+  pictureHash?: string
 }
 
 export interface LocalLessonProgress {
