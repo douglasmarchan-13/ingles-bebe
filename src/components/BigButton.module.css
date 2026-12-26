@@ -1,0 +1,67 @@
+/* Texto oscuro sobre colores claros para buen contraste (WCAG). */
+.button {
+  color: var(--ink);
+  --face: var(--brand-sun);
+  --edge: var(--brand-sun-dark);
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-width: var(--touch-min);
+  min-height: var(--touch-min);
+  padding: var(--space-2) var(--space-4);
+  border: none;
+  border-radius: var(--radius-pill);
+  background: var(--face);
+  box-shadow: 0 var(--press-depth) 0 var(--edge);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition:
+    box-shadow 80ms,
+    translate 80ms;
+}
+
+.button:active:not(:disabled) {
+  box-shadow: 0 2px 0 var(--edge);
+  translate: 0 calc(var(--press-depth) - 2px);
+}
+
+.button:disabled {
+  filter: grayscale(0.8);
+  opacity: 0.6;
+  cursor: default;
+}
+
+.md {
+  font-size: var(--text-md);
+}
+
+.lg {
+  min-height: 120px;
+  padding: var(--space-3) 64px;
+  font-size: var(--text-xl);
+}
+
+.sun {
+  --face: var(--brand-sun);
+  --edge: var(--brand-sun-dark);
+}
+.grass {
+  --face: var(--brand-grass);
+  --edge: var(--brand-grass-dark);
+}
+.sky {
+  --face: var(--brand-sky);
+  --edge: var(--brand-sky-dark);
+}
+.berry {
+  --face: var(--brand-berry);
+  --edge: var(--brand-berry-dark);
+}
+.grape {
+  --face: var(--brand-grape);
+  --edge: var(--brand-grape-dark);
+  color: #fff;
+}

@@ -1,0 +1,6 @@
+dist
+android
+node_modules
+supabase/.temp
+src/lib/database.types.ts
+supabase/seed.sql

@@ -1,0 +1,72 @@
+/*
+ * Sistema de diseño de Little Explorers.
+ * Reglas para niños de 3 a 8 años:
+ *  - Zonas táctiles de 80px como mínimo (los dedos pequeños son imprecisos).
+ *  - Colores alegres pero con buen contraste; nunca rojo para "error".
+ *  - Formas redondeadas, sombras suaves y "gordas" que invitan a tocar.
+ */
+:root {
+  /* Marca */
+  --brand-sky: #4cc9f0;
+  --brand-sky-dark: #1b9ac9;
+  --brand-sun: #ffd23f;
+  --brand-sun-dark: #e0a800;
+  --brand-grass: #6bd66b;
+  --brand-grass-dark: #3a9d3a;
+  --brand-berry: #ff6fa5;
+  --brand-berry-dark: #d63f7a;
+  --brand-grape: #9b6bff;
+  --brand-grape-dark: #6c3fd6;
+
+  /* Mascota (Pip, el zorrito) */
+  --pip-orange: #ff8c42;
+  --pip-orange-dark: #e06a1f;
+  --pip-cream: #fff4e0;
+
+  /* Superficies y texto */
+  --bg: #eaf8ff;
+  --bg-deep: #c9ecff;
+  --surface: #ffffff;
+  --ink: #2b2d42;
+  --ink-soft: #5c6079;
+
+  /* Feedback: "casi" en vez de "mal" */
+  --feedback-great: var(--brand-grass);
+  --feedback-almost: var(--brand-sun);
+
+  /* Colores de cada mundo */
+  --world-hello: var(--brand-sun);
+  --world-colors: var(--brand-berry);
+  --world-numbers: var(--brand-sky);
+  --world-animals: var(--brand-grass);
+
+  /* Tipografía */
+  --font-kid: 'Fredoka Variable', 'Baloo 2', 'Comic Sans MS', system-ui, sans-serif;
+  --text-sm: 1.125rem;
+  --text-md: 1.5rem;
+  --text-lg: 2.25rem;
+  --text-xl: 3.5rem;
+
+  /* Medidas */
+  --touch-min: 80px;
+  --radius-md: 20px;
+  --radius-lg: 32px;
+  --radius-pill: 999px;
+  --space-1: 8px;
+  --space-2: 16px;
+  --space-3: 24px;
+  --space-4: 40px;
+
+  /* Sombra "botón de juguete": borde inferior grueso */
+  --press-depth: 8px;
+
+  /* Áreas seguras del teléfono (notch, barra de gestos) */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --press-depth: 4px;
+  }
+}
