@@ -1,4 +1,6 @@
 import { supabase } from '../lib/supabase.ts'
+import { authRedirectUrl } from './authRedirect.ts'
+import { clearLocalData } from '../lib/localdb.ts'
 
 export class AuthError extends Error {}
 
@@ -26,7 +28,7 @@ export async function signUp(email: string, password: string): Promise<{ needsCo
   const { data, error } = await supabase.auth.signUp({
     email: email.trim(),
     password,
-    options: { emailRedirectTo: window.location.origin + '/parents' },
+    options: { emailRedirectTo: authRedirectUrl('/parents') },
   })
   if (error) throw new AuthError(friendly(error.message))
   return { needsConfirmation: data.session === null }
@@ -38,7 +40,7 @@ export async function signOut(): Promise<void> {
 
 export async function sendPasswordReset(email: string): Promise<void> {
   const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-    redirectTo: window.location.origin + '/parents/reset-password',
+    redirectTo: authRedirectUrl('/parents/reset-password'),
   })
   if (error) throw new AuthError(friendly(error.message))
 }
@@ -46,4 +48,16 @@ export async function sendPasswordReset(email: string): Promise<void> {
 export async function updatePassword(password: string): Promise<void> {
   const { error } = await supabase.auth.updateUser({ password })
   if (error) throw new AuthError(friendly(error.message))
+}
+
+/**
+ * Borra la cuenta del adulto: su usuario y las familias de las que es dueño, con
+ * todos los niños y su progreso. También borra lo guardado en este teléfono.
+ */
+export async function deleteAccount(): Promise<void> {
+  const { error } = await supabase.rpc('delete_my_account')
+  if (error) throw new AuthError(friendly(error.message))
+  await clearLocalData()
+  // El usuario ya no existe en el servidor: se cierra la sesión solo aquí.
+  await supabase.auth.signOut({ scope: 'local' })
 }

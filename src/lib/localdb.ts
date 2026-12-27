@@ -68,6 +68,12 @@ export interface OutboxItem {
   tries: number
 }
 
+function toFiveStars(stars: number): number {
+  if (stars === 3) return 5
+  if (stars === 2) return 4
+  return stars
+}
+
 export class LocalDB extends Dexie {
   children!: EntityTable<LocalChild, 'id'>
   lessonProgress!: Dexie.Table<LocalLessonProgress, [string, string]>
@@ -87,7 +93,30 @@ export class LocalDB extends Dexie {
     })
     // v2 (Fase 4): tiempo de juego diario.
     this.version(2).stores({ playTime: '[childId+day], childId' })
+    // v3: las estrellas pasan de 1-3 a 1-5. Lo ya aprobado (2 o 3) sigue aprobado.
+    // Misma conversión que supabase/migrations/20261229000000_five_stars.sql.
+    this.version(3).upgrade(async (tx) => {
+      await tx
+        .table<LocalLessonProgress>('lessonProgress')
+        .toCollection()
+        .modify((p) => {
+          p.stars = toFiveStars(p.stars)
+        })
+      await tx
+        .table<OutboxItem>('outbox')
+        .filter((o) => o.table === 'lesson_progress')
+        .modify((o) => {
+          o.payload.stars = toFiveStars(Number(o.payload.stars))
+        })
+    })
   }
 }
 
 export const localdb = new LocalDB()
+
+/** Borra todo lo guardado en este teléfono (al borrar la cuenta). */
+export async function clearLocalData(): Promise<void> {
+  await localdb.transaction('rw', localdb.tables, async () => {
+    await Promise.all(localdb.tables.map((table) => table.clear()))
+  })
+}

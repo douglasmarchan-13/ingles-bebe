@@ -73,18 +73,25 @@ describe('rondas', () => {
 describe('estrellas', () => {
   const o = (firstTry: boolean, scored = true): RoundOutcome => ({ words: ['red'], firstTry, scored })
 
-  it('3 estrellas si casi todo salió a la primera', () => {
-    expect(starsFor([o(true), o(true), o(true), o(true), o(true), o(true), o(false)])).toBe(3)
-  })
-  it('2 estrellas con la mitad o más', () => {
-    expect(starsFor([o(true), o(false)])).toBe(2)
+  it.each([
+    [20, 5],
+    [17, 5],
+    [16, 4],
+    [14, 4],
+    [13, 3],
+    [10, 3],
+    [9, 2],
+    [5, 2],
+    [4, 1],
+  ])('%i de 20 a la primera: %i estrellas', (right, stars) => {
+    expect(starsFor(Array.from({ length: 20 }, (_, i) => o(i < right)))).toBe(stars)
   })
   it('siempre al menos 1 estrella', () => {
     expect(starsFor([o(false), o(false), o(false)])).toBe(1)
   })
   it('las rondas sin puntaje no restan', () => {
-    expect(starsFor([o(false, false), o(true)])).toBe(3)
-    expect(starsFor([o(false, false)])).toBe(3)
+    expect(starsFor([o(false, false), o(true)])).toBe(5)
+    expect(starsFor([o(false, false)])).toBe(5)
   })
   it('resume resultados por palabra', () => {
     const r = wordResults([
@@ -124,18 +131,32 @@ describe('desbloqueos', () => {
     expect(isWorldUnlocked(colorsWorld, s)).toBe(false)
   })
 
-  it('terminar una lección abre la siguiente', () => {
-    const s = lessonStatuses(worlds, new Map([['hello-1', 2]]))
-    expect(s.get('hello-1')).toEqual({ state: 'done', stars: 2 })
+  it('aprobar una lección (4 estrellas) abre la siguiente', () => {
+    const s = lessonStatuses(worlds, new Map([['hello-1', 4]]))
+    expect(s.get('hello-1')).toEqual({ state: 'done', stars: 4 })
     expect(s.get('hello-2')?.state).toBe('open')
     expect(nextLessonId(worlds, s)).toBe('hello-2')
   })
 
+  it('con 3 estrellas o menos hay que repetir la misma lección', () => {
+    for (const stars of [1, 2, 3]) {
+      const s = lessonStatuses(worlds, new Map([['hello-1', stars]]))
+      expect(s.get('hello-1')).toEqual({ state: 'open', stars })
+      expect(s.get('hello-2')?.state).toBe('locked')
+      expect(nextLessonId(worlds, s)).toBe('hello-1')
+    }
+  })
+
+  it('no aprobar al jefe deja cerrado el siguiente mundo', () => {
+    const progress = new Map(helloWorld.lessons.map((l) => [l.id, l.isBoss ? 3 : 5]))
+    expect(isWorldUnlocked(colorsWorld, lessonStatuses(worlds, progress))).toBe(false)
+  })
+
   it('vencer al jefe abre el siguiente mundo', () => {
-    const done = new Map(helloWorld.lessons.map((l) => [l.id, 3]))
+    const done = new Map(helloWorld.lessons.map((l) => [l.id, 5]))
     const s = lessonStatuses(worlds, done)
     expect(isWorldUnlocked(colorsWorld, s)).toBe(true)
     expect(nextLessonId(worlds, s)).toBe('colors-1')
-    expect(totalStars(done)).toBe(helloWorld.lessons.length * 3)
+    expect(totalStars(done)).toBe(helloWorld.lessons.length * 5)
   })
 })

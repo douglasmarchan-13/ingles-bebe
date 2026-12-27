@@ -192,6 +192,31 @@
   }
 }
 
+.sayButtons {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.hearAgain {
+  width: 96px;
+  height: 96px;
+  border: none;
+  border-radius: 50%;
+  background: var(--brand-sky);
+  box-shadow: 0 var(--press-depth) 0 var(--brand-sky-dark);
+  font-size: 3rem;
+  cursor: pointer;
+}
+
+.hearAgain[data-active='true'] {
+  animation: pulse 1s ease-in-out infinite;
+}
+
+.mic:disabled:not([data-listening='true']) {
+  opacity: 0.55;
+}
+
 .hintText {
   margin: 0;
   font-size: var(--text-md);

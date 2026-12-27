@@ -4,7 +4,7 @@ import type { Lesson, World, WordId } from '../content/types.ts'
 /**
  * Recompensas. Se *derivan* del progreso (lecciones terminadas y estrellas),
  * así son iguales en cualquier teléfono sin guardar nada extra:
- *  - Sticker: uno por lección terminada.
+ *  - Sticker: uno por lección aprobada (4 estrellas o más).
  *  - Ropa de Pip: se desbloquea al juntar estrellas.
  */
 
@@ -24,11 +24,11 @@ export function allStickers(worlds: World[]): Sticker[] {
 }
 
 export const ACCESSORIES = [
-  { id: 'party-hat', name: 'Party hat', stars: 3 },
-  { id: 'sunglasses', name: 'Sunglasses', stars: 10 },
-  { id: 'bow-tie', name: 'Bow tie', stars: 18 },
-  { id: 'crown', name: 'Crown', stars: 28 },
-  { id: 'wizard-hat', name: 'Wizard hat', stars: 40 },
+  { id: 'party-hat', name: 'Party hat', stars: 5 },
+  { id: 'sunglasses', name: 'Sunglasses', stars: 16 },
+  { id: 'bow-tie', name: 'Bow tie', stars: 30 },
+  { id: 'crown', name: 'Crown', stars: 46 },
+  { id: 'wizard-hat', name: 'Wizard hat', stars: 66 },
 ] as const
 
 export type AccessoryId = (typeof ACCESSORIES)[number]['id']

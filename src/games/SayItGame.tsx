@@ -1,98 +1,177 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { motion } from 'motion/react'
 import { WordArt } from '../art/WordArt.tsx'
-import { BigButton } from '../components/BigButton.tsx'
 import { sfx } from '../audio/sfx.ts'
 import { canListen, listenOnce, stopListening } from '../audio/listen.ts'
 import { saidWord } from '../audio/match.ts'
 import { stopSpeaking } from '../audio/voice.ts'
-import { praise, prompt, sayPhrase, wait, wordById } from './speech.ts'
+import { praise, sayPhrase, sayWord, wait, wordById } from './speech.ts'
 import { useLessonStage } from './useCelebrate.ts'
 import type { GameProps } from './types.ts'
 import styles from './games.module.css'
 
-/** Tras tantos intentos, cualquier palabra dicha cuenta: premiamos el esfuerzo. */
-export const ACCEPT_ANY_AFTER = 2
+/** Pausa tras hablar antes de abrir el micrófono: que no corte la voz ni la escuche. */
+export const MIC_DELAY_MS = 450
 
-type Phase = 'checking' | 'ready' | 'listening' | 'fallback'
+type Phase = 'checking' | 'modeling' | 'ready' | 'listening' | 'blocked'
 
 /**
- * "Say it!": la voz dice la palabra y el niño la repite al micrófono.
- * Si el teléfono no puede escuchar (o no hay permiso), aparece "I said it!"
- * para que un adulto confirme: nunca se bloquea el avance.
+ * "Say it!": primero el niño escucha la palabra (dos veces, despacio), luego
+ * el micrófono se abre solo y la repite. Solo avanza si lo que dijo se parece
+ * a la palabra (ver match.ts); si no, la vuelve a escuchar y lo intenta otra
+ * vez. 🔊 repite la palabra cuando quiera.
+ *
+ * Única excepción: si el teléfono no tiene reconocimiento de voz, la ronda se
+ * salta sola (sin estrellas), porque el niño no tendría forma de pasarla.
  */
 export function SayItGame({ world, round, onFinish }: GameProps<'say-it'>) {
   const word = wordById(world, round.word)
   const { setPip, confetti } = useLessonStage()
   const [phase, setPhase] = useState<Phase>('checking')
-  const [tries, setTries] = useState(0)
   const finished = useRef(false)
+  const tries = useRef(0)
+  const alive = useRef(true)
+  /** Cambia cada vez que se interrumpe: los resultados de una escucha vieja se ignoran. */
+  const session = useRef(0)
+  const latest = useRef<{
+    model: (intro: string) => Promise<boolean>
+    listen: () => Promise<void>
+    succeed: (firstTry: boolean, scored: boolean) => Promise<void>
+    setPip: ReturnType<typeof useLessonStage>['setPip']
+  }>(null!)
 
-  const ask = useCallback(() => prompt(world, 'Can you say', word), [world, word])
+  const current = useCallback(
+    (id: number) => alive.current && !finished.current && session.current === id,
+    [],
+  )
 
-  useEffect(() => {
-    let cancelled = false
-    setPip('happy')
-    void canListen().then((ok) => {
-      if (!cancelled) setPhase(ok ? 'ready' : 'fallback')
-    })
-    void ask()
-    return () => {
-      cancelled = true
+  /** La voz dice la palabra para que el niño la imite. Devuelve false si la interrumpieron. */
+  const model = useCallback(
+    async (intro: string) => {
+      const id = ++session.current
       stopListening()
-    }
-  }, [ask, setPip])
+      setPhase('modeling')
+      setPip('happy')
+      await sayPhrase(intro)
+      if (!current(id)) return false
+      await sayWord(world, word)
+      if (!current(id)) return false
+      await wait(500)
+      if (!current(id)) return false
+      await sayWord(world, word)
+      if (!current(id)) return false
+      await wait(250)
+      await sayPhrase('Your turn!')
+      if (!current(id)) return false
+      await wait(MIC_DELAY_MS)
+      return current(id)
+    },
+    [current, setPip, world, word],
+  )
 
-  const succeed = async (firstTry: boolean, scored: boolean) => {
+  const succeed = useCallback(
+    async (firstTry: boolean, scored: boolean) => {
+      if (finished.current) return
+      finished.current = true
+      session.current++
+      stopListening()
+      if (scored) {
+        sfx.correct()
+        confetti()
+        setPip('cheer')
+        await praise()
+        await wait(300)
+      }
+      onFinish({ firstTry, scored })
+    },
+    [confetti, onFinish, setPip],
+  )
+
+  const listen = useCallback(async () => {
     if (finished.current) return
-    finished.current = true
-    sfx.correct()
-    confetti()
-    setPip('cheer')
-    await praise()
-    await wait(300)
-    onFinish({ firstTry, scored })
-  }
-
-  const listen = async () => {
-    if (phase !== 'ready' || finished.current) return
+    const id = ++session.current
     stopSpeaking()
-    sfx.tap()
     setPhase('listening')
     setPip('thinking')
     const result = await listenOnce()
-    if (finished.current) return
+    if (!current(id)) return
 
-    if (result.status === 'unavailable' || result.status === 'denied') {
-      setPhase('fallback')
+    if (result.status === 'unavailable') return succeed(false, false)
+    if (result.status === 'denied') {
+      setPhase('blocked')
+      setPip('sleepy')
+      await sayPhrase('Ask a grown-up to turn on the microphone.')
       return
     }
 
-    const attempt = tries + 1
-    setTries(attempt)
+    tries.current += 1
+    if (result.status === 'heard' && saidWord(result.transcripts, word)) {
+      return succeed(tries.current === 1, true)
+    }
+
     if (result.status === 'heard') {
-      if (saidWord(result.transcripts, word)) return succeed(attempt === 1, true)
-      if (attempt > ACCEPT_ANY_AFTER) return succeed(false, true)
-      setPhase('ready')
+      // Dijo otra cosa: escucha la palabra otra vez y vuelve a intentarlo solo.
       sfx.almost()
-      await sayPhrase('Almost! Say it again!')
-      await ask()
+      if (await latest.current.model('Almost! Listen again.')) void latest.current.listen()
       return
     }
+    // No se oyó nada: esperamos a que toque el micrófono.
+    setPhase('ready')
+    setPip('happy')
+    await sayPhrase("I can't hear you. Tap the microphone and say it loud!")
+  }, [current, setPip, succeed, word])
 
-    // No escuchó nada.
-    setPhase(attempt > ACCEPT_ANY_AFTER ? 'fallback' : 'ready')
-    await sayPhrase("I can't hear you. Say it loud!")
+  useLayoutEffect(() => {
+    latest.current = { model, listen, succeed, setPip }
+  })
+
+  // Arranque, una sola vez por palabra: escuchar la palabra y luego abrir el micrófono.
+  useEffect(() => {
+    alive.current = true
+    void (async () => {
+      const [ok, heard] = await Promise.all([canListen(), latest.current.model('Listen!')])
+      if (!alive.current || finished.current) return
+      if (!ok) return void latest.current.succeed(false, false)
+      if (heard) void latest.current.listen() // si lo interrumpieron, sigue quien interrumpió
+    })()
+    return () => {
+      alive.current = false
+      stopListening()
+      stopSpeaking()
+    }
+  }, [word.id])
+
+  /** 🔊 o tocar el dibujo: corta lo que esté pasando, repite la palabra y vuelve a escuchar. */
+  const hearAgain = async () => {
+    if (finished.current || phase === 'checking') return
+    sfx.tap()
+    const wasBlocked = phase === 'blocked'
+    if (await model('Listen!')) {
+      if (wasBlocked) setPhase('blocked')
+      else void listen()
+    }
   }
+
+  const hint =
+    phase === 'listening'
+      ? 'Your turn… say it!'
+      : phase === 'modeling'
+        ? 'Listen…'
+        : phase === 'blocked'
+          ? 'The microphone is off'
+          : phase === 'ready'
+            ? 'Tap 🎤 and say it'
+            : ''
 
   return (
     <div className={styles.game}>
       <motion.button
         type="button"
         className={styles.artButton}
-        onClick={() => void ask()}
+        onClick={() => void hearAgain()}
         initial={{ scale: 0 }}
-        animate={{ scale: 1 }}
+        animate={{ scale: phase === 'modeling' ? [1, 1.06, 1] : 1 }}
+        transition={phase === 'modeling' ? { repeat: Infinity, duration: 0.9 } : undefined}
         whileTap={{ scale: 0.92 }}
         aria-label={`Hear ${word.text} again`}
       >
@@ -100,22 +179,34 @@ export function SayItGame({ world, round, onFinish }: GameProps<'say-it'>) {
       </motion.button>
       <p className={styles.word}>{word.text}</p>
 
-      {phase === 'fallback' ? (
-        <BigButton color="sun" onPress={() => void succeed(true, false)} label="I said it!">
-          ⭐ I said it!
-        </BigButton>
-      ) : (
+      <div className={styles.sayButtons}>
+        <button
+          type="button"
+          className={styles.hearAgain}
+          data-active={phase === 'modeling'}
+          onClick={() => void hearAgain()}
+          disabled={phase === 'checking'}
+          aria-label="Listen again"
+        >
+          🔊
+        </button>
         <button
           type="button"
           className={styles.mic}
           data-listening={phase === 'listening'}
-          onClick={() => void listen()}
-          disabled={phase === 'checking'}
+          onClick={() => {
+            sfx.tap()
+            void listen()
+          }}
+          disabled={phase === 'checking' || phase === 'modeling' || phase === 'listening'}
           aria-label={phase === 'listening' ? 'Listening' : 'Tap and say the word'}
         >
           🎤
         </button>
-      )}
+      </div>
+      <p className={styles.hintText} aria-live="polite">
+        {hint}
+      </p>
     </div>
   )
 }

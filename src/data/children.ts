@@ -100,13 +100,39 @@ export async function updateChild(id: string, input: ChildInput): Promise<void> 
 }
 
 /** Oculta el perfil (se puede recuperar). El borrado total es delete_family. */
-export async function archiveChild(id: string): Promise<void> {
-  const { error } = await supabase
-    .from('children')
-    .update({ archived_at: new Date().toISOString() })
-    .eq('id', id)
+/**
+ * Borra definitivamente el perfil de un niño y todo su progreso (en el servidor
+ * en cascada, y en este teléfono). Solo el dueño de la familia puede hacerlo.
+ */
+export async function deleteChild(id: string): Promise<void> {
+  const { data, error } = await supabase.from('children').delete().eq('id', id).select('id')
   if (error) throw error
-  await localdb.children.delete(id)
+  // RLS no da error si no hay permiso: simplemente no borra nada.
+  if (!data?.length) throw new Error('Only the family owner can delete a profile.')
+  await forgetChildLocally(id)
+}
+
+/** Quita del teléfono todo lo guardado de un niño (también lo pendiente de subir). */
+export async function forgetChildLocally(id: string): Promise<void> {
+  await localdb.transaction(
+    'rw',
+    [
+      localdb.children,
+      localdb.lessonProgress,
+      localdb.wordMastery,
+      localdb.rewards,
+      localdb.playTime,
+      localdb.outbox,
+    ],
+    async () => {
+      await localdb.children.delete(id)
+      await localdb.lessonProgress.where('childId').equals(id).delete()
+      await localdb.wordMastery.where('childId').equals(id).delete()
+      await localdb.rewards.where('childId').equals(id).delete()
+      await localdb.playTime.where('childId').equals(id).delete()
+      await localdb.outbox.filter((item) => item.payload.child_id === id).delete()
+    },
+  )
 }
 
 /** Pone, cambia o (con null) quita la contraseña de dibujos. */

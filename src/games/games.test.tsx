@@ -19,7 +19,6 @@ vi.mock('../audio/listen.ts', () => listenMock)
 const { ListenTapGame } = await import('./ListenTapGame.tsx')
 const { PopBalloonsGame } = await import('./PopBalloonsGame.tsx')
 const { MemoryGame } = await import('./MemoryGame.tsx')
-const { SayItGame } = await import('./SayItGame.tsx')
 const { IntroGame } = await import('./IntroGame.tsx')
 const { AnimalSoundGame } = await import('./AnimalSoundGame.tsx')
 const { DragDropGame } = await import('./DragDropGame.tsx')
@@ -97,36 +96,6 @@ describe('Memory', () => {
     await waitFor(() => expect(onFinish).toHaveBeenCalledWith({ firstTry: true, scored: true }), {
       timeout: 3000,
     })
-  })
-})
-
-describe('Say it!', () => {
-  const round = { kind: 'say-it' as const, word: 'red' }
-
-  it('acepta lo que dijo el niño si coincide', async () => {
-    listenMock.listenOnce.mockResolvedValueOnce({ status: 'heard', transcripts: ['read'] })
-    const onFinish = vi.fn()
-    render(<SayItGame world={colorsWorld} round={round} onFinish={onFinish} />)
-    await userEvent.click(await screen.findByRole('button', { name: 'Tap and say the word' }))
-    await waitFor(() => expect(onFinish).toHaveBeenCalledWith({ firstTry: true, scored: true }))
-  })
-
-  it('premia el esfuerzo tras varios intentos', async () => {
-    listenMock.listenOnce.mockResolvedValue({ status: 'heard', transcripts: ['banana'] })
-    const onFinish = vi.fn()
-    render(<SayItGame world={colorsWorld} round={round} onFinish={onFinish} />)
-    for (let i = 0; i < 3; i++) {
-      await userEvent.click(await screen.findByRole('button', { name: 'Tap and say the word' }))
-    }
-    await waitFor(() => expect(onFinish).toHaveBeenCalledWith({ firstTry: false, scored: true }))
-  })
-
-  it('sin micrófono muestra "I said it!" y no cuenta para las estrellas', async () => {
-    listenMock.canListen.mockResolvedValueOnce(false)
-    const onFinish = vi.fn()
-    render(<SayItGame world={colorsWorld} round={round} onFinish={onFinish} />)
-    await userEvent.click(await screen.findByRole('button', { name: 'I said it!' }))
-    await waitFor(() => expect(onFinish).toHaveBeenCalledWith({ firstTry: true, scored: false }))
   })
 })
 

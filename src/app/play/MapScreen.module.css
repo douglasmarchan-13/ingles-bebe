@@ -197,3 +197,14 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* En teléfonos angostos (360 px) solo cabe el avatar: es lo que identifica al niño. */
+@media (max-width: 400px) {
+  .player span {
+    display: none;
+  }
+
+  .player {
+    padding-right: 4px;
+  }
+}

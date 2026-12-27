@@ -105,9 +105,9 @@ describe('recompensas', () => {
 
   it('la ropa de Pip se desbloquea por estrellas', () => {
     expect(unlockedAccessories(0)).toEqual([])
-    expect(unlockedAccessories(10)).toEqual(['party-hat', 'sunglasses'])
-    expect(newAccessories(2, 3)).toEqual(['party-hat'])
-    expect(newAccessories(3, 9)).toEqual([])
-    expect(newAccessories(9, 30)).toEqual(['sunglasses', 'bow-tie', 'crown'])
+    expect(unlockedAccessories(16)).toEqual(['party-hat', 'sunglasses'])
+    expect(newAccessories(4, 5)).toEqual(['party-hat'])
+    expect(newAccessories(5, 15)).toEqual([])
+    expect(newAccessories(15, 46)).toEqual(['sunglasses', 'bow-tie', 'crown'])
   })
 })

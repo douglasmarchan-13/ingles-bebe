@@ -1,3 +1,4 @@
+import { isPassed } from '../engine/scoring.ts'
 import type { Word, World } from '../content/types.ts'
 import { localDay } from '../progress/playTime.ts'
 
@@ -63,7 +64,7 @@ export function buildReport(worlds: World[], input: ReportInput): ChildReport {
     title: w.title,
     emoji: w.emoji,
     color: w.color,
-    done: w.lessons.filter((l) => (stars.get(l.id) ?? 0) > 0).length,
+    done: w.lessons.filter((l) => isPassed(stars.get(l.id) ?? 0)).length,
     total: w.lessons.length,
   }))
 

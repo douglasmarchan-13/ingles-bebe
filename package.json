@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:phone": "vite --mode phone",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
@@ -14,7 +15,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check": "npm run typecheck && npm run lint && npm run format:check && npm run test && npm run content:check",
-    "content:check": "node scripts/generate-seed.ts --check",
+    "content:check": "node scripts/generate-seed.ts --check && node scripts/legal-pages.ts --check",
     "db:start": "supabase start",
     "db:stop": "supabase stop",
     "db:reset": "supabase db reset",
@@ -24,12 +25,16 @@
     "android:sync": "npm run build && cap sync android",
     "android:open": "cap open android",
     "test:int": "vitest run --mode integration",
-    "db:seed:apply": "docker exec -i supabase_db_little-explorers psql -U postgres -d postgres -v ON_ERROR_STOP=1 -q -f - < supabase/seed.sql"
+    "db:seed:apply": "docker exec -i supabase_db_little-explorers psql -U postgres -d postgres -v ON_ERROR_STOP=1 -q -f - < supabase/seed.sql",
+    "android:icons": "capacitor-assets generate --android --iconBackgroundColor '#2fb4e6' --splashBackgroundColor '#4cc9f0'",
+    "android:release": "node scripts/check-release.ts && npm run build && cap sync android",
+    "legal:pages": "node scripts/legal-pages.ts"
   },
   "dependencies": {
     "@capacitor-community/speech-recognition": "^9.0.0",
     "@capacitor-community/text-to-speech": "^9.0.1",
     "@capacitor/android": "^9.2.1",
+    "@capacitor/app": "^9.0.3",
     "@capacitor/core": "^9.2.1",
     "@fontsource-variable/fredoka": "^6.0.0",
     "@supabase/supabase-js": "^2.121.0",
@@ -42,6 +47,7 @@
     "zustand": "^5.1.1"
   },
   "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
     "@capacitor/cli": "^9.2.1",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
@@ -49,6 +55,7 @@
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-basic-ssl": "^2.3.0",
     "@vitejs/plugin-react": "^6.3.1",
     "fake-indexeddb": "^6.2.9",
     "jsdom": "^31.3.0",

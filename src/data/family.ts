@@ -1,7 +1,6 @@
 import { supabase } from '../lib/supabase.ts'
 
-/** Versión de la política de privacidad que acepta el adulto al crear la familia. */
-export const PRIVACY_POLICY_VERSION = 'v1-draft'
+import { PRIVACY_POLICY_VERSION } from '../content/legal.ts'
 
 export interface Family {
   id: string

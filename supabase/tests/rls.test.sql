@@ -4,7 +4,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(33);
+select plan(39);
 
 -- ---------------------------------------------------------------------------
 -- Utilidades para actuar como un usuario
@@ -107,8 +107,8 @@ select lives_ok(
   $$ insert into word_mastery (child_id, word_id, box) values ('11111111-1111-1111-1111-111111111111', 'hello', 1) $$,
   'Alice guarda dominio de palabras');
 select throws_ok(
-  $$ insert into lesson_progress (child_id, lesson_id, stars) values ('11111111-1111-1111-1111-111111111111', 'hello-2', 5) $$,
-  '23514', null, 'Las estrellas van de 0 a 3');
+  $$ insert into lesson_progress (child_id, lesson_id, stars) values ('11111111-1111-1111-1111-111111111111', 'hello-2', 6) $$,
+  '23514', null, 'Las estrellas van de 0 a 5');
 
 -- ---------------------------------------------------------------------------
 -- Contraseña de dibujos
@@ -159,6 +159,24 @@ select throws_ok($$ insert into worlds (id, sort_order, title) values ('x', 99, 
   '42501', null, 'Los clientes NO modifican el contenido');
 
 -- ---------------------------------------------------------------------------
+-- Borrar un perfil borra también todo su progreso
+-- ---------------------------------------------------------------------------
+select tests.login('00000000-0000-0000-0000-00000000000a');
+insert into children (id, tenant_id, nickname)
+  values ('33333333-3333-3333-3333-333333333333', (select alice_t from t), 'Zoe');
+insert into word_mastery (child_id, word_id, box) values ('33333333-3333-3333-3333-333333333333', 'hello', 2);
+
+select tests.login('00000000-0000-0000-0000-00000000000b');
+delete from children where id = '33333333-3333-3333-3333-333333333333';
+select tests.login('00000000-0000-0000-0000-00000000000a');
+select is((select count(*)::int from children where id = '33333333-3333-3333-3333-333333333333'),
+  1, 'Bob NO puede borrar un perfil de Alice');
+select lives_ok($$ delete from children where id = '33333333-3333-3333-3333-333333333333' $$,
+  'Alice borra el perfil de Zoe');
+select is((select count(*)::int from word_mastery where child_id = '33333333-3333-3333-3333-333333333333'),
+  0, 'Al borrar un perfil se borra su progreso');
+
+-- ---------------------------------------------------------------------------
 -- Borrado de la familia (derecho de supresión)
 -- ---------------------------------------------------------------------------
 select tests.login('00000000-0000-0000-0000-00000000000b');
@@ -177,6 +195,20 @@ select is((select count(*)::int from children where id = '11111111-1111-1111-111
         + (select count(*)::int from lesson_progress where child_id = '11111111-1111-1111-1111-111111111111')
         + (select count(*)::int from word_mastery where child_id = '11111111-1111-1111-1111-111111111111'),
   0, 'Al borrar la familia se borran todos los datos de sus niños');
+
+-- ---------------------------------------------------------------------------
+-- Borrar la cuenta del adulto (usuario + sus familias + sus niños)
+-- ---------------------------------------------------------------------------
+select tests.login_anon();
+select throws_ok($$ select delete_my_account() $$,
+  '42501', null, 'Sin sesión no se puede borrar una cuenta');
+select tests.login('00000000-0000-0000-0000-00000000000b');
+select lives_ok($$ select delete_my_account() $$, 'Bob borra su cuenta');
+select tests.logout();
+select is((select count(*)::int from auth.users where id = '00000000-0000-0000-0000-00000000000b')
+        + (select count(*)::int from tenants where id = (select bob_t from t))
+        + (select count(*)::int from children where tenant_id = (select bob_t from t)),
+  0, 'Al borrar la cuenta se borran el usuario, su familia y sus niños');
 
 select * from finish();
 rollback;

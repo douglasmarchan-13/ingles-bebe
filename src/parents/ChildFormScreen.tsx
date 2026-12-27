@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Navigate, useNavigate, useParams } from 'react-router'
 import { Avatar } from '../components/Avatar.tsx'
 import { PicturePad } from '../components/PicturePad.tsx'
-import { archiveChild, createChild, setPicturePassword, updateChild } from '../data/children.ts'
+import { createChild, deleteChild, setPicturePassword, updateChild } from '../data/children.ts'
 import {
   AVATARS,
   birthYearOptions,
@@ -53,11 +53,15 @@ export function ChildFormScreen() {
     }
   }
 
-  const archive = async () => {
-    if (!existing || !window.confirm(`Remove ${existing.nickname}'s profile?`)) return
+  const remove = async () => {
+    if (
+      !existing ||
+      !window.confirm(`Delete ${existing.nickname}'s profile and all their progress? This cannot be undone.`)
+    )
+      return
     setBusy(true)
     try {
-      await archiveChild(existing.id)
+      await deleteChild(existing.id)
       await refresh()
       navigate('/parents', { replace: true })
     } catch (e) {
@@ -167,8 +171,8 @@ export function ChildFormScreen() {
             onChanged={refresh}
           />
           <section className={styles.card}>
-            <button type="button" className={styles.danger} onClick={archive} disabled={busy}>
-              Remove this profile
+            <button type="button" className={styles.danger} onClick={remove} disabled={busy}>
+              Delete this profile
             </button>
           </section>
         </>

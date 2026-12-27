@@ -1,4 +1,5 @@
 import type { World } from '../content/types.ts'
+import { isPassed } from './scoring.ts'
 
 export type LessonState = 'locked' | 'open' | 'done'
 
@@ -7,13 +8,14 @@ export interface LessonStatus {
   stars: number
 }
 
-/** Mejores estrellas por lección (0 o ausente = no terminada). */
+/** Mejores estrellas por lección (0 o ausente = no jugada). */
 export type StarsByLesson = ReadonlyMap<string, number>
 
 /**
  * Reglas de avance:
  *  - La primera lección del primer mundo siempre está abierta.
- *  - Una lección se abre al terminar la anterior del mismo mundo.
+ *  - Una lección se abre al aprobar la anterior del mismo mundo (4 estrellas o más).
+ *  - Con 3 estrellas o menos la lección sigue abierta ('open') y hay que repetirla.
  *  - Un mundo se abre al vencer al jefe (última lección) del mundo anterior.
  */
 export function lessonStatuses(worlds: World[], stars: StarsByLesson): Map<string, LessonStatus> {
@@ -23,15 +25,15 @@ export function lessonStatuses(worlds: World[], stars: StarsByLesson): Map<strin
   for (const world of worlds) {
     for (const lesson of world.lessons) {
       const best = stars.get(lesson.id) ?? 0
-      const state: LessonState = best > 0 ? 'done' : previousDone ? 'open' : 'locked'
+      const state: LessonState = isPassed(best) ? 'done' : previousDone ? 'open' : 'locked'
       result.set(lesson.id, { state, stars: best })
-      previousDone = best > 0
+      previousDone = isPassed(best)
     }
   }
   return result
 }
 
-/** La próxima lección a jugar (la primera abierta sin terminar), o null si terminó todo. */
+/** La próxima lección a jugar (la primera abierta sin aprobar), o null si terminó todo. */
 export function nextLessonId(worlds: World[], statuses: Map<string, LessonStatus>): string | null {
   for (const world of worlds) {
     for (const lesson of world.lessons) {

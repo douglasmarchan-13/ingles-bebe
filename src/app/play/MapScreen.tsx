@@ -141,7 +141,7 @@ export function MapScreen() {
                     >
                       {status.state === 'locked' ? '🔒' : lesson.isBoss ? '👑' : '▶'}
                     </motion.button>
-                    {status.state === 'done' && (
+                    {status.state !== 'locked' && status.stars > 0 && (
                       <span className={styles.nodeStars} aria-hidden>
                         {'⭐'.repeat(status.stars)}
                       </span>

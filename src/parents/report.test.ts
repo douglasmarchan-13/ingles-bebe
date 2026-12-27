@@ -10,8 +10,9 @@ describe('reporte para padres', () => {
   it('cuenta estrellas, lecciones y palabras aprendidas o en práctica', () => {
     const report = buildReport([helloWorld, colorsWorld], {
       lessons: [
-        { lessonId: 'hello-1', stars: 3 },
-        { lessonId: 'colors-1', stars: 2 },
+        { lessonId: 'hello-1', stars: 5 },
+        { lessonId: 'hello-2', stars: 3 }, // jugada, pero sin aprobar
+        { lessonId: 'colors-1', stars: 4 },
       ],
       mastery: [
         { wordId: 'hello', box: 3 },
@@ -21,7 +22,7 @@ describe('reporte para padres', () => {
       minutesByDay: new Map([[localDay(now), 12]]),
       now,
     })
-    expect(report.stars).toBe(5)
+    expect(report.stars).toBe(12)
     expect(report.lessonsDone).toBe(2)
     expect(report.worlds.map((w) => w.done)).toEqual([1, 1])
     expect(report.learned.map((w) => w.word.id)).toEqual(['hello', 'red'])

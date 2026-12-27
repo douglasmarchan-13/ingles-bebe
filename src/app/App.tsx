@@ -14,6 +14,7 @@ import { Wardrobe } from './play/Wardrobe.tsx'
 import { startAutoSync } from '../progress/sync.ts'
 import { DesignScreen } from './screens/DesignScreen.tsx'
 import { DesignGameScreen } from './screens/DesignGameScreen.tsx'
+import { DesignIconScreen } from './screens/DesignIconScreen.tsx'
 import { ComingSoonScreen } from './screens/ComingSoonScreen.tsx'
 import { ParentGuard } from '../parents/ParentGuard.tsx'
 import { LoginScreen } from '../parents/LoginScreen.tsx'
@@ -23,6 +24,7 @@ import { ChildReportScreen } from '../parents/ChildReportScreen.tsx'
 import { ChildFormScreen } from '../parents/ChildFormScreen.tsx'
 import { ResetPasswordScreen } from '../parents/ResetPasswordScreen.tsx'
 import { PrivacyScreen } from '../parents/PrivacyScreen.tsx'
+import { DeepLinks } from './DeepLinks.tsx'
 
 export function App() {
   const init = useSession((s) => s.init)
@@ -33,6 +35,7 @@ export function App() {
     // Respeta la preferencia del sistema de reducir animaciones.
     <MotionConfig reducedMotion="user">
       <BrowserRouter>
+        <DeepLinks />
         <Routes>
           {/* Niños */}
           <Route path="/" element={<HomeScreen />} />
@@ -62,6 +65,7 @@ export function App() {
 
           {import.meta.env.DEV && <Route path="/design" element={<DesignScreen />} />}
           {import.meta.env.DEV && <Route path="/design/game/:kind" element={<DesignGameScreen />} />}
+          {import.meta.env.DEV && <Route path="/design/icon/:kind" element={<DesignIconScreen />} />}
           <Route path="*" element={<ComingSoonScreen />} />
         </Routes>
       </BrowserRouter>

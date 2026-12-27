@@ -12,15 +12,26 @@ export interface RoundOutcome {
   scored: boolean
 }
 
-export type Stars = 1 | 2 | 3
+export type Stars = 1 | 2 | 3 | 4 | 5
 
-/** Terminar la lección siempre da al menos 1 estrella. */
+export const MAX_STARS = 5
+
+/** Mínimo de estrellas para aprobar una lección y abrir la siguiente. */
+export const PASS_STARS = 4
+
+export function isPassed(stars: number): boolean {
+  return stars >= PASS_STARS
+}
+
+/** Terminar la lección da de 1 a 5 estrellas, según lo que salió a la primera. */
 export function starsFor(outcomes: RoundOutcome[]): Stars {
   const scored = outcomes.filter((o) => o.scored)
-  if (scored.length === 0) return 3
+  if (scored.length === 0) return MAX_STARS
   const ratio = scored.filter((o) => o.firstTry).length / scored.length
-  if (ratio >= 0.85) return 3
-  if (ratio >= 0.5) return 2
+  if (ratio >= 0.85) return 5
+  if (ratio >= 0.7) return 4
+  if (ratio >= 0.5) return 3
+  if (ratio >= 0.25) return 2
   return 1
 }
 

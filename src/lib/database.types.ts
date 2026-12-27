@@ -302,6 +302,9 @@ isOneToOne: false
 "delete_family":
 { Args: { "p_tenant_id": string }; Returns: undefined
                            },
+"delete_my_account":
+{ Args: Record<PropertyKey, never>; Returns: undefined
+                           },
 "is_tenant_member":
 { Args: { "p_tenant_id": string }; Returns: boolean
                            },

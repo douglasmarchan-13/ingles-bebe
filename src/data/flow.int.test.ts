@@ -4,10 +4,10 @@
  * Ejecutar: npm run test:int
  */
 import { describe, expect, it } from 'vitest'
-import { signOut, signUp } from './auth.ts'
+import { deleteAccount, signIn, signOut, signUp } from './auth.ts'
 import { createFamily, deleteFamily, getMyFamily } from './family.ts'
 import {
-  archiveChild,
+  deleteChild,
   createChild,
   listChildren,
   setPicturePassword,
@@ -95,7 +95,7 @@ describe('flujo de familia (Supabase local)', () => {
       dailyLimitMinutes: null,
     })
 
-    await archiveChild(id)
+    await deleteChild(id)
     expect(await listChildren(tenantId)).toEqual([])
 
     await deleteFamily(tenantId)
@@ -174,5 +174,33 @@ describe('sincronización del progreso (Supabase local)', () => {
 
     await deleteFamily(tenantId)
     await signOut()
+  })
+
+  it('borrar la cuenta borra al adulto, su familia, sus niños y lo guardado en el teléfono', async () => {
+    const email = `delete-${unique()}@test.local`
+    await signUp(email, PASSWORD)
+    const tenantId = await createFamily('Family to delete')
+    const childId = await createChild(tenantId, {
+      nickname: 'Ana',
+      avatar: 'cat',
+      birthYear: null,
+      dailyLimitMinutes: null,
+    })
+    await localdb.wordMastery.put({
+      childId,
+      wordId: 'hello',
+      box: 1,
+      correctCount: 1,
+      wrongCount: 0,
+      nextReviewAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    })
+
+    await deleteAccount()
+
+    expect(await localdb.wordMastery.count()).toBe(0)
+    expect(await localdb.children.count()).toBe(0)
+    // El usuario ya no existe: no se puede volver a entrar.
+    await expect(signIn(email, PASSWORD)).rejects.toThrow('Wrong email or password.')
   })
 })

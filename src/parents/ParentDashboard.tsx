@@ -1,8 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { Avatar } from '../components/Avatar.tsx'
-import { signOut } from '../data/auth.ts'
-import { deleteFamily } from '../data/family.ts'
+import { deleteAccount, signOut } from '../data/auth.ts'
 import { useSession } from '../state/session.ts'
 import styles from './parents.module.css'
 
@@ -21,7 +20,6 @@ export function ParentDashboard() {
   const children = useSession((s) => s.children)
   const email = useSession((s) => s.userEmail)
   const lockParents = useSession((s) => s.lockParents)
-  const refresh = useSession((s) => s.refresh)
   const [confirmDelete, setConfirmDelete] = useState('')
   const [showDelete, setShowDelete] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -35,13 +33,11 @@ export function ParentDashboard() {
     navigate('/who')
   }
 
-  const removeFamily = async () => {
+  const removeAccount = async () => {
     setBusy(true)
     setError(null)
     try {
-      await deleteFamily(family.id)
-      await refresh()
-      await signOut()
+      await deleteAccount()
       navigate('/', { replace: true })
     } catch (e) {
       setError((e as Error).message)
@@ -126,53 +122,52 @@ export function ParentDashboard() {
         </div>
       </section>
 
-      {isOwner && (
-        <section className={styles.card} aria-labelledby="danger-title">
-          <h2 id="danger-title" className={styles.subtitle}>
-            Delete family data
-          </h2>
-          <p className={styles.muted}>
-            This permanently deletes your family, every child profile and all their progress. It cannot be
-            undone.
+      <section className={styles.card} aria-labelledby="danger-title">
+        <h2 id="danger-title" className={styles.subtitle}>
+          Delete account
+        </h2>
+        <p className={styles.muted}>
+          {isOwner
+            ? 'This permanently deletes your account (email and password), your family, every child profile and all their progress, on every phone. It cannot be undone.'
+            : 'This permanently deletes your account (email and password). The family and its profiles stay with the family owner.'}
+        </p>
+        {!showDelete ? (
+          <button type="button" className={styles.danger} onClick={() => setShowDelete(true)}>
+            Delete everything…
+          </button>
+        ) : (
+          <>
+            <label className={styles.label} htmlFor="confirm-delete">
+              Type DELETE to confirm
+            </label>
+            <input
+              id="confirm-delete"
+              className={styles.input}
+              autoComplete="off"
+              value={confirmDelete}
+              onChange={(e) => setConfirmDelete(e.target.value)}
+            />
+            <div className={styles.actions}>
+              <button type="button" className={styles.secondary} onClick={() => setShowDelete(false)}>
+                Cancel
+              </button>
+              <button
+                type="button"
+                className={styles.danger}
+                disabled={confirmDelete !== 'DELETE' || busy}
+                onClick={removeAccount}
+              >
+                Delete forever
+              </button>
+            </div>
+          </>
+        )}
+        {error && (
+          <p className={styles.error} role="alert">
+            {error}
           </p>
-          {!showDelete ? (
-            <button type="button" className={styles.danger} onClick={() => setShowDelete(true)}>
-              Delete everything…
-            </button>
-          ) : (
-            <>
-              <label className={styles.label} htmlFor="confirm-delete">
-                Type DELETE to confirm
-              </label>
-              <input
-                id="confirm-delete"
-                className={styles.input}
-                autoComplete="off"
-                value={confirmDelete}
-                onChange={(e) => setConfirmDelete(e.target.value)}
-              />
-              <div className={styles.actions}>
-                <button type="button" className={styles.secondary} onClick={() => setShowDelete(false)}>
-                  Cancel
-                </button>
-                <button
-                  type="button"
-                  className={styles.danger}
-                  disabled={confirmDelete !== 'DELETE' || busy}
-                  onClick={removeFamily}
-                >
-                  Delete forever
-                </button>
-              </div>
-            </>
-          )}
-          {error && (
-            <p className={styles.error} role="alert">
-              {error}
-            </p>
-          )}
-        </section>
-      )}
+        )}
+      </section>
     </main>
   )
 }

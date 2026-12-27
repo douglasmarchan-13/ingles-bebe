@@ -72,7 +72,8 @@ export const useSession = create<SessionState>((set, get) => ({
     void supabase.auth.getSession().then(({ data }) => load(data.session?.user.email ?? null))
 
     const { data } = supabase.auth.onAuthStateChange((event, session) => {
-      if (event === 'SIGNED_IN' || event === 'SIGNED_OUT' || event === 'USER_UPDATED') {
+      const changed = ['SIGNED_IN', 'SIGNED_OUT', 'USER_UPDATED', 'PASSWORD_RECOVERY']
+      if (changed.includes(event)) {
         // Fuera del callback: supabase-js recomienda no llamar a la API dentro de él.
         setTimeout(() => void load(session?.user.email ?? null), 0)
       }

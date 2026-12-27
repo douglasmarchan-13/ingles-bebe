@@ -54,7 +54,7 @@ async function speakNative(text: string): Promise<void> {
 function speakWeb(text: string): Promise<void> {
   return new Promise((resolve) => {
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) return resolve()
-    window.speechSynthesis.cancel()
+    cancelWebSpeech()
     const utterance = new SpeechSynthesisUtterance(text)
     utterance.lang = 'en-US'
     utterance.rate = RATE
@@ -73,13 +73,22 @@ function speakWeb(text: string): Promise<void> {
   })
 }
 
+/**
+ * Chrome en Android a veces descarta en silencio lo que se pide justo después
+ * de un cancel(): solo cancelamos si de verdad hay algo sonando o en cola.
+ */
+function cancelWebSpeech(): void {
+  const synth = window.speechSynthesis
+  if (synth.speaking || synth.pending) synth.cancel()
+}
+
 /** Detiene cualquier voz en curso. */
 export function stopSpeaking(): void {
   speechToken++
   currentAudio?.pause()
   currentAudio = null
   if (Capacitor.isNativePlatform()) void TextToSpeech.stop().catch(() => {})
-  else if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.cancel()
+  else if (typeof window !== 'undefined' && 'speechSynthesis' in window) cancelWebSpeech()
 }
 
 /**

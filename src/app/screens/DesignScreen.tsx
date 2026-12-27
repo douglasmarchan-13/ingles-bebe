@@ -71,7 +71,9 @@ export function DesignScreen() {
           <Celebration
             world={worlds[2]}
             lesson={worlds[2].lessons[0]}
-            stars={3}
+            stars={5}
+            passed
+            onRetry={() => {}}
             sticker={stickerFor(worlds[2], worlds[2].lessons[0])}
             accessories={['sunglasses']}
             accessory={null}
