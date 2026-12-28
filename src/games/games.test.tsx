@@ -142,20 +142,37 @@ describe('juegos de la Fase 3', () => {
     expect(screen.queryByRole('button', { name: 'Pig' })).toBeNull()
   })
 
-  it('contar: termina al poner tantas manzanas como el número', async () => {
+  it('contar: el número se ve y termina al tocar ✓ con tantas manzanas como pide', async () => {
     const onFinish = vi.fn()
     render(<CountGame world={numbersWorld} round={{ kind: 'count', target: 'three' }} onFinish={onFinish} />)
+    expect(screen.getByLabelText('Put Three apples in the basket')).toHaveTextContent('3')
     const apples = screen.getAllByRole('button', { name: 'Apple' })
     expect(apples).toHaveLength(5)
     await userEvent.click(apples[0])
     await userEvent.click(apples[0]) // la misma manzana no cuenta dos veces
     await userEvent.click(apples[1])
-    expect(onFinish).not.toHaveBeenCalled()
     await userEvent.click(apples[2])
+    expect(onFinish).not.toHaveBeenCalled() // llegar al número no basta: hay que confirmar
+    await userEvent.click(screen.getByRole('button', { name: 'Done' }))
     await waitFor(() => expect(onFinish).toHaveBeenCalledWith({ firstTry: true, scored: true }), {
       timeout: 4000,
     })
     expect(screen.getAllByRole('button', { name: 'Apple' })).toHaveLength(2)
+  })
+
+  it('contar: si se pasa, ✓ no vale; puede sacar una manzana y ya no es a la primera', async () => {
+    const onFinish = vi.fn()
+    render(<CountGame world={numbersWorld} round={{ kind: 'count', target: 'two' }} onFinish={onFinish} />)
+    const apples = screen.getAllByRole('button', { name: 'Apple' })
+    for (const a of apples.slice(0, 3)) await userEvent.click(a)
+    await userEvent.click(screen.getByRole('button', { name: 'Done' }))
+    expect(onFinish).not.toHaveBeenCalled()
+    await userEvent.click(screen.getAllByRole('button', { name: 'Take out apple' })[0])
+    expect(screen.getAllByRole('button', { name: 'Take out apple' })).toHaveLength(2)
+    await userEvent.click(screen.getByRole('button', { name: 'Done' }))
+    await waitFor(() => expect(onFinish).toHaveBeenCalledWith({ firstTry: false, scored: true }), {
+      timeout: 4000,
+    })
   })
 })
 

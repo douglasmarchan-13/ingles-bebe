@@ -3,7 +3,7 @@ import { motion } from 'motion/react'
 import { WordArt } from '../art/WordArt.tsx'
 import { sfx } from '../audio/sfx.ts'
 import { canListen, listenOnce, stopListening } from '../audio/listen.ts'
-import { saidWord } from '../audio/match.ts'
+import { saidWord, strictnessForWorld } from '../audio/match.ts'
 import { stopSpeaking } from '../audio/voice.ts'
 import { praise, sayPhrase, sayWord, wait, wordById } from './speech.ts'
 import { useLessonStage } from './useCelebrate.ts'
@@ -28,6 +28,8 @@ export function SayItGame({ world, round, onFinish }: GameProps<'say-it'>) {
   const word = wordById(world, round.word)
   const { setPip, confetti } = useLessonStage()
   const [phase, setPhase] = useState<Phase>('checking')
+  /** Solo en desarrollo: lo que entendió el teléfono, para afinar match.ts. */
+  const [heardText, setHeardText] = useState('')
   const finished = useRef(false)
   const tries = useRef(0)
   const alive = useRef(true)
@@ -105,7 +107,12 @@ export function SayItGame({ world, round, onFinish }: GameProps<'say-it'>) {
     }
 
     tries.current += 1
-    if (result.status === 'heard' && saidWord(result.transcripts, word)) {
+    if (import.meta.env.DEV)
+      setHeardText(result.status === 'heard' ? result.transcripts.join(' · ') : '(nothing)')
+    if (
+      result.status === 'heard' &&
+      saidWord(result.transcripts, word, strictnessForWorld(world.id), world.words)
+    ) {
       return succeed(tries.current === 1, true)
     }
 
@@ -119,7 +126,7 @@ export function SayItGame({ world, round, onFinish }: GameProps<'say-it'>) {
     setPhase('ready')
     setPip('happy')
     await sayPhrase("I can't hear you. Tap the microphone and say it loud!")
-  }, [current, setPip, succeed, word])
+  }, [current, setPip, succeed, word, world.id, world.words])
 
   useLayoutEffect(() => {
     latest.current = { model, listen, succeed, setPip }
@@ -207,6 +214,7 @@ export function SayItGame({ world, round, onFinish }: GameProps<'say-it'>) {
       <p className={styles.hintText} aria-live="polite">
         {hint}
       </p>
+      {import.meta.env.DEV && heardText && <p className={styles.hintText}>dev — heard: {heardText}</p>}
     </div>
   )
 }

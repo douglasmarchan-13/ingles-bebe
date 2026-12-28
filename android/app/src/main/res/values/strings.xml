@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Little Explorers</string>
-    <string name="title_activity_main">Little Explorers</string>
-    <string name="package_name">com.littleexplorers.app</string>
-    <string name="custom_url_scheme">com.littleexplorers.app</string>
+    <string name="app_name">Douglingo</string>
+    <string name="title_activity_main">Douglingo</string>
+    <string name="package_name">com.douglingo.app</string>
+    <string name="custom_url_scheme">com.douglingo.app</string>
 </resources>

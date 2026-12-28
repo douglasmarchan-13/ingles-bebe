@@ -1,4 +1,4 @@
-# Little Explorers 🦊
+# Douglingo 🦊
 
 App para que niños de 3 a 8 años aprendan inglés jugando con **Pip, el zorrito**.
 Todo en inglés, con audio, voz, imágenes y animaciones. Se usa en celulares Android.
@@ -133,7 +133,7 @@ La clave de una frase es su texto en minúsculas con guiones (ver `src/games/spe
 Paso a paso en [PUBLICACION.md](PUBLICACION.md): textos legales, Supabase en la nube, llave de firma, paquete para Play y respuestas para la Play Console.
 
 - Los textos legales viven en `src/content/legal.ts`: la app los muestra en `/privacy` y `npm run legal:pages` genera las páginas públicas de `docs/` (no las edites a mano).
-- En Android, los enlaces de los correos vuelven a la app con `com.littleexplorers.app://auth/callback` (flujo PKCE).
+- En Android, los enlaces de los correos vuelven a la app con `com.douglingo.app://auth/callback` (flujo PKCE).
 - Borrar un perfil borra todo su progreso; borrar la cuenta borra al adulto, sus familias y todo lo guardado en el teléfono.
 
 ## Cambios en la base de datos

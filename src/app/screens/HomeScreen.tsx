@@ -22,7 +22,7 @@ export function HomeScreen() {
 
   return (
     <main className={styles.screen}>
-      <h1 className={styles.title}>Little Explorers</h1>
+      <h1 className={styles.title}>Douglingo</h1>
       <button type="button" className={styles.mascotButton} onClick={greet} aria-label="Say hi to Pip">
         <Mascot mood={mood} size={260} />
       </button>

@@ -16,10 +16,10 @@ if (keystorePropertiesFile.exists()) {
 }
 
 android {
-    namespace = "com.littleexplorers.app"
+    namespace = "com.douglingo.app"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.littleexplorers.app"
+        applicationId "com.douglingo.app"
         minSdkVersion rootProject.ext.minSdkVersion
         // Sube versionCode en 1 con cada versión que subas a Play.
         versionCode 1

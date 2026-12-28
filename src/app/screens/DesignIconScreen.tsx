@@ -79,7 +79,7 @@ function FeatureGraphic() {
       <Mascot mood="cheer" size={330} idle={false} />
       <div>
         <div style={{ fontSize: 76, fontWeight: 700, lineHeight: 1, textShadow: '0 4px 0 #1b9ac9' }}>
-          Little Explorers
+          Douglingo
         </div>
         <div style={{ fontSize: 40, fontWeight: 600, marginTop: 20, color: '#fffbe6' }}>
           Learn English with Pip!

@@ -26,7 +26,7 @@ const moodAnimation: Record<MascotMood, TargetAndTransition> = {
 }
 
 /**
- * Pip, el zorrito guía de Little Explorers (personaje original).
+ * Pip, el zorrito guía de Douglingo (personaje original).
  * Toda la ilustración es SVG: nítida en cualquier pantalla y sin archivos.
  */
 export function Mascot({ mood = 'happy', size = 220, idle = true, accessory, className }: MascotProps) {

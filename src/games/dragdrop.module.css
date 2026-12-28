@@ -76,3 +76,80 @@
   color: var(--brand-grape-dark);
   min-height: 1.2em;
 }
+
+/* --- Contar manzanas: el reto visible, sacar manzanas y botón ✓ --- */
+
+.countHeader {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.goal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 140px;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: 0 6px 0 #c7d3e0;
+  line-height: 1;
+}
+
+.goalNumber {
+  font-size: 4.5rem;
+  font-weight: 700;
+  color: var(--brand-sky-dark);
+}
+
+.goalWord {
+  font-size: var(--text-md);
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.goalDots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  max-width: 150px;
+  margin-top: var(--space-1);
+}
+
+.goalDots > span {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 3px solid #ef3e4a;
+}
+
+.goalDots > span[data-filled='true'] {
+  background: #ef3e4a;
+}
+
+.basketApple {
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+
+.done {
+  min-width: var(--touch-min);
+  min-height: var(--touch-min);
+  border: none;
+  border-radius: 50%;
+  background: var(--feedback-great);
+  box-shadow: 0 6px 0 var(--brand-grass-dark);
+  color: #fff;
+  font-size: 2.6rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.done:disabled {
+  opacity: 0.4;
+  cursor: default;
+}

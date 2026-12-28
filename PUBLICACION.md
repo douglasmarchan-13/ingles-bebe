@@ -1,4 +1,4 @@
-# Publicar Little Explorers en Google Play
+# Publicar Douglingo en Google Play
 
 Guía paso a paso. Lo que ya está hecho en el código aparece marcado con ✅; lo que te toca a ti, con ☐.
 
@@ -19,9 +19,9 @@ Guía paso a paso. Lo que ya está hecho en el código aparece marcado con ✅; 
 
 `npm run android:release` revisa la mayoría de estos puntos y no deja empaquetar la app si falta alguno.
 
-> **Identificador de la app:** `com.littleexplorers.app`. Después de la primera subida a Play no se puede cambiar. Si quieres otro, cámbialo ahora en `capacitor.config.ts`, `android/app/build.gradle` (namespace y applicationId), el `AndroidManifest.xml` (esquema de los enlaces) y `APP_SCHEME` en `src/data/authRedirect.ts`.
+> **Identificador de la app:** `com.douglingo.app`. Después de la primera subida a Play no se puede cambiar. Si quieres otro, cámbialo ahora en `capacitor.config.ts`, `android/app/build.gradle` (namespace y applicationId), el `AndroidManifest.xml` (esquema de los enlaces) y `APP_SCHEME` en `src/data/authRedirect.ts`.
 >
-> **Nombre:** antes de publicar, busca en Play si ya existe otra app llamada "Little Explorers".
+> **Nombre:** antes de publicar, busca en Play si ya existe otra app llamada "Douglingo".
 
 ## 1. Textos legales
 
@@ -56,7 +56,7 @@ GitHub Pages en un repositorio privado requiere un plan de pago. Otra opción gr
    Cada vez que agregues contenido o una migración: `npm run db:seed` y luego `npx supabase db push --include-seed`.
 3. En el panel, en **Authentication → URL Configuration**:
    - **Site URL:** la URL de tus páginas públicas (por ejemplo, la de GitHub Pages).
-   - **Redirect URLs:** agrega `com.littleexplorers.app://auth/callback**`.
+   - **Redirect URLs:** agrega `com.douglingo.app://auth/callback**`.
 4. En **Authentication → Sign In / Providers → Email:**
    - Activa **Confirm email**.
    - Longitud mínima de contraseña: 8.
@@ -108,7 +108,7 @@ En cada versión nueva, sube `versionCode` en 1 en `android/app/build.gradle`, y
 
 1. Crea la cuenta de desarrollador en [play.google.com/console](https://play.google.com/console).
    > Las **cuentas personales nuevas** deben hacer una **prueba cerrada con al menos 12 personas durante 14 días** antes de poder publicar en producción. Empieza a reunir familias que quieran probarla.
-2. **Crear app:** nombre `Little Explorers`, idioma predeterminado inglés (Estados Unidos), tipo App, gratis.
+2. **Crear app:** nombre `Douglingo`, idioma predeterminado inglés (Estados Unidos), tipo App, gratis.
 3. **Contenido de la app** (Policy → App content). Ver las respuestas sugeridas en la sección 8.
 4. **Ficha de Play Store:** textos en la sección 9. Imágenes en `assets/`:
    - Ícono 512×512: `assets/play-store-icon-512.png`
@@ -149,7 +149,7 @@ Revísalas tú: eres responsable de lo que declares.
 
 ## 9. Textos de la ficha (en inglés)
 
-**Nombre (máx. 30):** `Little Explorers: Kids English`
+**Nombre (máx. 30):** `Douglingo: Kids English`
 
 **Descripción breve (máx. 80):**
 
@@ -160,7 +160,7 @@ Learn English with Pip the fox: colors, numbers, animals and more. No ads.
 **Descripción completa:**
 
 ```
-Little Explorers helps children aged 3 to 8 learn their first English words through short, playful games, guided by Pip, a friendly fox.
+Douglingo helps children aged 3 to 8 learn their first English words through short, playful games, guided by Pip, a friendly fox.
 
 11 WORLDS TO EXPLORE
 Hello, Colors, Numbers, Animals, Shapes, Family, Food, My Body, Actions, Pronouns and Sentences: from the first words to simple sentences.

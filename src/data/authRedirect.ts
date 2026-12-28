@@ -4,10 +4,10 @@ import { supabase } from '../lib/supabase.ts'
 /**
  * Esquema propio de la app de Android (igual al appId de capacitor.config.ts).
  * Los enlaces de los correos (confirmar cuenta, recuperar contraseña) vuelven a
- * la app con `com.littleexplorers.app://auth/callback?next=...`.
+ * la app con `com.douglingo.app://auth/callback?next=...`.
  * Debe estar en "Redirect URLs" de Supabase Auth.
  */
-export const APP_SCHEME = 'com.littleexplorers.app'
+export const APP_SCHEME = 'com.douglingo.app'
 export const AUTH_CALLBACK = `${APP_SCHEME}://auth/callback`
 
 /** Solo se aceptan destinos internos de la app (nunca otro sitio). */
@@ -29,7 +29,7 @@ export interface AuthCallback {
   error: string | null
 }
 
-/** Lee un enlace `com.littleexplorers.app://auth/callback?...`; null si es otro enlace. */
+/** Lee un enlace `com.douglingo.app://auth/callback?...`; null si es otro enlace. */
 export function parseAuthCallback(url: string): AuthCallback | null {
   if (!url.startsWith(AUTH_CALLBACK)) return null
   const parsed = new URL(url.replace(`${APP_SCHEME}://`, 'https://app/'))

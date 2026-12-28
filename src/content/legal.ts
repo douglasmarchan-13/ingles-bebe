@@ -1,5 +1,5 @@
 /**
- * Textos legales de Little Explorers, en un solo lugar: los usa la pantalla
+ * Textos legales de Douglingo, en un solo lugar: los usa la pantalla
  * /privacy de la app y `npm run legal:pages`, que genera las páginas públicas
  * de docs/ (Google Play pide una URL pública de la política y otra para pedir
  * el borrado de la cuenta).
@@ -30,7 +30,7 @@ export const privacyPolicy: LegalSection[] = [
   {
     heading: 'About this app',
     paragraphs: [
-      'Little Explorers is an app that helps children aged 3 to 8 learn English through games. A parent or guardian sets it up and the child plays.',
+      'Douglingo is an app that helps children aged 3 to 8 learn English through games. A parent or guardian sets it up and the child plays.',
       `This policy explains what information the app uses, why, and how you can delete it. The app is provided by ${LEGAL_OWNER || '[owner to be completed]'}.`,
     ],
   },
@@ -109,7 +109,7 @@ export const deleteAccountPage: LegalSection[] = [
     heading: 'Delete your account from the app',
     steps: true,
     paragraphs: [
-      'Open Little Explorers, tap the key button (Grown-ups) and sign in.',
+      'Open Douglingo, tap the key button (Grown-ups) and sign in.',
       'Solve the grown-ups question, scroll down to "Delete account" and tap "Delete everything…".',
       'Type DELETE and tap "Delete forever".',
     ],

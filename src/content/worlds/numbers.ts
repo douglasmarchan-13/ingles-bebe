@@ -18,7 +18,7 @@ export const numbersWorld: World = {
     word('seven', 'Seven', 7, ['heaven', 'sevin', '7']),
     word('eight', 'Eight', 8, ['ate', 'eat', 'hey', '8']),
     word('nine', 'Nine', 9, ['nein', 'night', 'line', '9']),
-    word('ten', 'Ten', 10, ['tan', 'then', 'tin', '10']),
+    word('ten', 'Ten', 10, ['tan', 'then', 'tin', '10', 'tell', 'turn', 'town', 'tent', 'tenth', '10th']),
   ],
   lessons: [
     {

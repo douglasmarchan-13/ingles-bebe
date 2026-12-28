@@ -3,6 +3,7 @@ import { motion } from 'motion/react'
 import { sfx } from '../audio/sfx.ts'
 import { Basket } from './Basket.tsx'
 import { useDropTarget } from './useDropTarget.ts'
+import { HINT_AFTER } from './ListenTapGame.tsx'
 import { praise, sayPhrase, sayWord, wait, wordById } from './speech.ts'
 import { useLessonStage } from './useCelebrate.ts'
 import type { GameProps } from './types.ts'
@@ -13,8 +14,11 @@ import games from './games.module.css'
 const EXTRA_APPLES = 2
 
 /**
- * "Put three apples in the basket!": arrastra (o toca) manzanas una por una.
- * La voz cuenta en inglés con cada manzana: "One! Two! Three!".
+ * "Put three apples in the basket!": el número pedido se ve arriba (cifra y
+ * palabra) y además se dice. El niño mete manzanas (arrastrando o tocando),
+ * la voz cuenta con cada una y, cuando cree que ya está, toca ✓. Si se pasa o
+ * se queda corto puede sacar manzanas tocándolas dentro de la canasta. Tras
+ * varios fallos aparecen puntos bajo la cifra como pista.
  */
 export function CountGame({ world, round, onFinish }: GameProps<'count'>) {
   const target = wordById(world, round.target)
@@ -23,7 +27,10 @@ export function CountGame({ world, round, onFinish }: GameProps<'count'>) {
   const basket = useDropTarget<HTMLDivElement>()
   const [inBasket, setInBasket] = useState<number[]>([])
   const [hover, setHover] = useState(false)
+  const [misses, setMisses] = useState(0)
   const finished = useRef(false)
+  // Ref además del estado: dos toques seguidos no deben perder una manzana.
+  const placed = useRef<number[]>([])
 
   const ask = useCallback(async () => {
     await sayPhrase('Put')
@@ -38,38 +45,70 @@ export function CountGame({ world, round, onFinish }: GameProps<'count'>) {
 
   const numberWord = (n: number) => world.words.find((w) => w.value === n)
 
-  // Ref además del estado: dos toques seguidos no deben perder una manzana.
-  const placed = useRef<number[]>([])
+  const update = (next: number[]) => {
+    placed.current = next
+    setInBasket(next)
+  }
 
-  const add = async (apple: number) => {
+  const add = (apple: number) => {
     if (finished.current || placed.current.includes(apple)) return
     setHover(false)
     const next = [...placed.current, apple]
-    placed.current = next
-    setInBasket(next)
+    update(next)
     sfx.pop()
     const spoken = numberWord(next.length)
-    if (next.length < goal) {
-      if (spoken) void sayWord(world, spoken)
+    if (spoken) void sayWord(world, spoken)
+  }
+
+  const remove = (apple: number) => {
+    if (finished.current) return
+    update(placed.current.filter((a) => a !== apple))
+    sfx.tap()
+  }
+
+  const check = async () => {
+    if (finished.current) return
+    const count = placed.current.length
+    if (count !== goal) {
+      sfx.almost()
+      setPip('thinking')
+      setMisses((m) => m + 1)
+      const spoken = numberWord(count)
+      if (spoken) await sayWord(world, spoken)
+      await sayPhrase(count > goal ? 'Too many!' : 'More apples!')
+      if (!finished.current) await ask()
       return
     }
     finished.current = true
-    if (spoken) await sayWord(world, spoken)
     sfx.correct()
     confetti()
     setPip('cheer')
+    await sayWord(world, target)
     await praise()
     await wait(300)
-    onFinish({ firstTry: true, scored: true })
+    onFinish({ firstTry: misses === 0, scored: true })
   }
 
   const apples = Array.from({ length: goal + EXTRA_APPLES }, (_, i) => i)
 
   return (
     <div className={styles.area}>
-      <button type="button" className={games.speaker} onClick={() => void ask()} aria-label="Listen again">
-        🔊
-      </button>
+      <div className={styles.countHeader}>
+        <button type="button" className={games.speaker} onClick={() => void ask()} aria-label="Listen again">
+          🔊
+        </button>
+        <div className={styles.goal} aria-label={`Put ${target.text} apples in the basket`}>
+          <span className={styles.goalNumber}>{goal}</span>
+          <span className={styles.goalWord}>{target.text}</span>
+          {misses >= HINT_AFTER && (
+            <span className={styles.goalDots} data-testid="count-hint" aria-hidden>
+              {Array.from({ length: goal }, (_, i) => (
+                <span key={i} data-filled={i < inBasket.length} />
+              ))}
+            </span>
+          )}
+        </div>
+      </div>
       <p className={styles.counter} aria-live="polite">
         {inBasket.length > 0 ? inBasket.length : ''}
       </p>
@@ -86,10 +125,10 @@ export function CountGame({ world, round, onFinish }: GameProps<'count'>) {
               whileDrag={{ scale: 1.15, zIndex: 10 }}
               onDrag={(_, info) => setHover(basket.isOver(info.point))}
               onDragEnd={(_, info) => {
-                if (basket.isOver(info.point)) void add(i)
+                if (basket.isOver(info.point)) add(i)
                 else setHover(false)
               }}
-              onTap={() => void add(i)}
+              onTap={() => add(i)}
             >
               <Apple />
             </motion.button>
@@ -98,11 +137,29 @@ export function CountGame({ world, round, onFinish }: GameProps<'count'>) {
       </div>
       <Basket ref={basket.ref} active={hover} label={`Basket with ${inBasket.length} apples`}>
         {inBasket.map((i) => (
-          <motion.span key={i} initial={{ y: -60, opacity: 0 }} animate={{ y: 0, opacity: 1 }}>
+          <motion.button
+            key={i}
+            type="button"
+            className={styles.basketApple}
+            aria-label="Take out apple"
+            initial={{ y: -60, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            onClick={() => remove(i)}
+          >
             <Apple size={40} />
-          </motion.span>
+          </motion.button>
         ))}
       </Basket>
+      <motion.button
+        type="button"
+        className={styles.done}
+        aria-label="Done"
+        disabled={inBasket.length === 0}
+        whileTap={{ scale: 0.92 }}
+        onClick={() => void check()}
+      >
+        ✓
+      </motion.button>
     </div>
   )
 }

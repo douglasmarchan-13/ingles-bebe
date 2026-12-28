@@ -1,4 +1,4 @@
-package com.littleexplorers.app;
+package com.douglingo.app;
 
 import android.os.Bundle;
 import androidx.activity.EdgeToEdge;

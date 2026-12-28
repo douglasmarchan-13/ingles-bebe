@@ -35,7 +35,7 @@ function page(title: string, intro: string, sections: LegalSection[]): string {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${escape(title)} · Little Explorers</title>
+<title>${escape(title)} · Douglingo</title>
 <style>
   body { margin: 0; font: 17px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; color: #2b2d42; background: #eaf7ff; }
   main { max-width: 720px; margin: 0 auto; padding: 32px 20px 64px; }
@@ -49,7 +49,7 @@ function page(title: string, intro: string, sections: LegalSection[]): string {
 </head>
 <body>
 <main>
-<nav><a href="index.html">Little Explorers</a></nav>
+<nav><a href="index.html">Douglingo</a></nav>
 <article>
 <h1>${escape(title)}</h1>
 <p>${escape(intro)}</p>
@@ -67,7 +67,7 @@ const index = `<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Little Explorers</title>
+<title>Douglingo</title>
 <style>
   body { margin: 0; font: 17px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; color: #2b2d42; background: #eaf7ff; }
   main { max-width: 720px; margin: 0 auto; padding: 48px 20px; }
@@ -76,7 +76,7 @@ const index = `<!DOCTYPE html>
 </head>
 <body>
 <main>
-<h1>Little Explorers 🦊</h1>
+<h1>Douglingo 🦊</h1>
 <p>An app that helps children aged 3 to 8 learn English through games. No ads, no purchases, no tracking.</p>
 <ul>
 <li><a href="privacy.html">Privacy Policy</a></li>
@@ -91,12 +91,12 @@ const files: Record<string, string> = {
   'docs/index.html': index,
   'docs/privacy.html': page(
     'Privacy Policy',
-    'Little Explorers is designed to collect as little as possible about children.',
+    'Douglingo is designed to collect as little as possible about children.',
     privacyPolicy,
   ),
   'docs/delete-account.html': page(
     'Delete your account and data',
-    'You can delete your Little Explorers account and all of your family’s data at any time.',
+    'You can delete your Douglingo account and all of your family’s data at any time.',
     deleteAccountPage,
   ),
 }
